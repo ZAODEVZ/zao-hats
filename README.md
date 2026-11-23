@@ -8,4 +8,8 @@ Make, edit and give ZAO hats (tree 226, Optimism) from your own wallet, now that
 
 What it does today: show the whole tree with names and images, check if an address wears a hat, give a hat (mint), make a hat under any hat you admin, rename, change the image, change max wearers.
 
-Next: make a hat claimable (claims module), batch-create, pin new names to IPFS.
+Free claiming: on any hat, an admin sets up a claims contract from Hats' own MultiClaimsHatter (factory 0x0a3f85fa597B6a967271286aA0724811acDF5CD9, implementation 0xBf931B514DECA60Fd386dEC2DCBd42650c7417d9) and gives it the parent hat, two signatures. The page then shows a claim link (`?claim=<hat id>&hatter=<claims contract>`) where anyone claims from their own wallet.
+
+Also: set up a project in one signature (a Manager hat plus a member hat).
+
+Next: pin new names to IPFS so the Hats site shows them too.

@@ -45,12 +45,26 @@ input,textarea{width:100%;background:var(--bg);color:var(--text);border:1px soli
   </section>
 </main>
 <script type="module">
-import { createPublicClient, createWalletClient, custom, http, parseAbi, isAddress } from 'https://esm.sh/viem@2.21.55';
+import { createPublicClient, createWalletClient, custom, http, parseAbi, isAddress, encodeAbiParameters } from 'https://esm.sh/viem@2.21.55';
 import { optimism } from 'https://esm.sh/viem@2.21.55/chains';
 
 const HATS = '0x3bc1A0Ad72417f2d411118085256fC53CBdDd137';
 const NO_MODULE = '0x0000000000000000000000000000000000004A75';
 const TOP = 226;
+// Hats' own open-source modules (Hats-Protocol/hats-module, multi-claims-hatter v0.2.0), live on Optimism
+const FACTORY = '0x0a3f85fa597B6a967271286aA0724811acDF5CD9';
+const CLAIMS_IMPL = '0xBf931B514DECA60Fd386dEC2DCBd42650c7417d9';
+const SALT = 1n;
+const factoryAbi = parseAbi([
+  'function createHatsModule(address _implementation,uint256 _hatId,bytes _otherImmutableArgs,bytes _initData,uint256 _saltNonce) returns (address)',
+  'function getHatsModuleAddress(address _implementation,uint256 _hatId,bytes _otherImmutableArgs,uint256 _saltNonce) view returns (address)',
+]);
+const claimsAbi = parseAbi([
+  'function claimHat(uint256 _hatId)',
+  'function setHatClaimability(uint256 _hatId,uint8 _claimType)',
+  'function isClaimableBy(uint256 _hatId) view returns (bool)',
+  'function accountCanClaim(address _account,uint256 _hatId) view returns (bool)',
+]);
 const abi = parseAbi([
   'function viewHat(uint256) view returns (string details,uint32 maxSupply,uint32 supply,address eligibility,address toggle,string imageURI,uint16 lastHatId,bool mutable_,bool active)',
   'function isWearerOfHat(address,uint256) view returns (bool)',
@@ -153,6 +167,7 @@ async function select(id) {
     <label>Image link (PNG or JPG)</label><input id="pImg" placeholder="https://...">
     <label>How many members</label><input id="pMax" type="number" value="10000" min="1">
     <div class="row"><button id="projb">Make ${p}.${h.last + 1} Manager + ${p}.${h.last + 1}.1 member</button></div>
+    <div id="claimBox"></div>
     <hr><h2>Change this hat</h2>
     <label>New name</label><input id="eName" value="${esc(h.name)}">
     <div class="row"><button class="ghost" id="nameb">Save name</button></div>
@@ -168,22 +183,68 @@ async function select(id) {
     const mgr = childId(id, h.last + 1); const im = $('pImg').value.trim();
     send('batchCreateHats', [[id, mgr], [n + ' Manager', n], [5, Number($('pMax').value || 1)], [NO_MODULE, NO_MODULE], [NO_MODULE, NO_MODULE], [true, true], [im, im]], `Made ${n} Manager and ${n} under ${p}`);
   };
-  $('nameb').onclick =() => send('changeHatDetails', [id, $('eName').value.trim()], `Renamed ${p}`);
+  claimSetup(id, p);
+  $('nameb').onclick = () => send('changeHatDetails', [id, $('eName').value.trim()], `Renamed ${p}`);
   $('imgb').onclick = () => send('changeHatImageURI', [id, $('eImg').value.trim()], `New image on ${p}`);
   $('maxb').onclick = () => send('changeHatMaxSupply', [id, Number($('eMax').value)], `New max on ${p}`);
 }
 
-async function send(fn, args, done) {
+async function send(fn, args, done, target = HATS, abiX = abi) {
   if (!wallet) return log('Connect your wallet first.', 'bad');
   try {
-    await pub.simulateContract({ address: HATS, abi, functionName: fn, args, account });
+    await pub.simulateContract({ address: target, abi: abiX, functionName: fn, args, account });
     log('Check passed, confirm in your wallet...');
-    const hash = await wallet.writeContract({ address: HATS, abi, functionName: fn, args, account, chain: optimism });
+    const hash = await wallet.writeContract({ address: target, abi: abiX, functionName: fn, args, account, chain: optimism });
     log('Sent: ' + hash);
     await pub.waitForTransactionReceipt({ hash });
     log(done + '. Done.', 'ok');
-    await loadTree(); if (selected) select(selected);
+    if ($('tree')) { await loadTree(); if (selected) select(selected); }
   } catch (e) { log('Stopped: ' + (e.shortMessage || e.message), 'bad'); }
+}
+
+// Free claiming: a claims module made from Hats' own contract wears this hat's parent (its admin)
+const parentOf = (id) => { const parts = pretty(id); return parts.length > 1 ? toId(parts.slice(0, -1)) : null; };
+const claimsAddr = (parent) => pub.readContract({ address: FACTORY, abi: factoryAbi, functionName: 'getHatsModuleAddress', args: [CLAIMS_IMPL, parent, '0x', SALT] });
+const claimLink = (id, hatter) => location.origin + location.pathname + '?claim=0x' + id.toString(16).padStart(64, '0') + '&hatter=' + hatter;
+
+async function claimSetup(id, p) {
+  const box = $('claimBox'); const parent = parentOf(id); if (!parent || !box) return;
+  const pp = pretty(parent).join('.');
+  const mod = await claimsAddr(parent);
+  const deployed = ((await pub.getCode({ address: mod })) || '0x').length > 2;
+  const wearsAdmin = deployed && await pub.readContract({ address: HATS, abi, functionName: 'isWearerOfHat', args: [mod, parent] });
+  const claimable = deployed && await pub.readContract({ address: mod, abi: claimsAbi, functionName: 'isClaimableBy', args: [id] }).catch(() => false);
+  box.innerHTML = `<hr><h2>Free to claim</h2>
+    <p style="color:var(--muted);margin:0">Anyone can claim this hat from their own wallet, gas on them. Uses Hats' own claims contract. Two signatures from an admin, once.</p>
+    <div class="mono" style="margin-top:6px">claims contract ${mod}</div>
+    <p>${deployed ? '<span class="ok">1. Claims contract is set up.</span>' : '1. Claims contract not set up yet.'}<br>
+    ${wearsAdmin ? `<span class="ok">2. It wears ${pp}, so it can hand out ${p}.</span>` : `2. It still needs to wear ${pp} (the hat above this one).`}<br>
+    ${claimable ? '<span class="ok">3. Claiming is on.</span>' : '3. Claiming is off.'}</p>
+    <div class="row">${deployed ? (claimable ? '' : '<button class="ghost" id="clOn">Turn claiming on</button>') : '<button id="clDeploy">1. Set up claims contract</button>'}
+    ${deployed && !wearsAdmin ? `<button id="clGive">2. Give it ${pp}</button>` : ''}</div>
+    ${deployed && wearsAdmin && claimable ? `<label>Claim link to share</label><input readonly value="${esc(claimLink(id, mod))}" onclick="this.select()">` : ''}`;
+  const dep = $('clDeploy'); if (dep) dep.onclick = () => send('createHatsModule', [CLAIMS_IMPL, parent, '0x', encodeAbiParameters([{ type: 'uint256[]' }, { type: 'uint8[]' }], [[id], [1]]), SALT], `Claims contract set up for ${p}`, FACTORY, factoryAbi);
+  const give = $('clGive'); if (give) give.onclick = () => send('mintHat', [parent, mod], `Claims contract now wears ${pp}`);
+  const on = $('clOn'); if (on) on.onclick = () => send('setHatClaimability', [id, 1], `Claiming on for ${p}`, mod, claimsAbi);
+}
+
+// Claim page: ?claim=<hat id>&hatter=<claims contract>
+async function claimPage(hatHex, hatter) {
+  const id = BigInt(hatHex); const v = await pub.readContract({ address: HATS, abi, functionName: 'viewHat', args: [id] });
+  const name = await nameOf(v[0]);
+  document.querySelector('main').innerHTML = `<section class="card" style="grid-column:1/-1;max-width:520px;margin:0 auto;text-align:center">
+    ${v[5] ? `<img src="${esc(img(v[5]))}" alt="" style="width:160px;height:160px;border-radius:16px;object-fit:cover">` : ''}
+    <h2 style="font-size:22px;margin-top:12px">${esc(name)}</h2>
+    <p style="color:var(--muted)">A free ZAO hat on Optimism. ${v[2]} of ${v[1]} claimed. You pay a few cents of gas.</p>
+    <div class="row" style="justify-content:center"><button id="claimNow">Claim it</button></div>
+    <div id="log" style="margin-top:12px"></div></section>`;
+  $('claimNow').onclick = async () => {
+    if (!wallet) await $('connect').onclick();
+    if (!account) return;
+    const ok = await pub.readContract({ address: hatter, abi: claimsAbi, functionName: 'accountCanClaim', args: [account, id] }).catch(() => false);
+    if (!ok) return log('This wallet cannot claim it (already wearing it, or claiming is off).', 'bad');
+    send('claimHat', [id], 'Claimed ' + name, hatter, claimsAbi);
+  };
 }
 
 $('connect').onclick = async () => {
@@ -195,7 +256,9 @@ $('connect').onclick = async () => {
   log('Wallet connected.', 'ok'); if (selected) select(selected);
 };
 
-loadTree().catch((e) => { $('tree').textContent = 'Could not read the tree: ' + (e.shortMessage || e.message); });
+const q = new URLSearchParams(location.search);
+if (q.get('claim') && isAddress(q.get('hatter') || '')) claimPage(q.get('claim'), q.get('hatter')).catch((e) => log('Could not load this hat: ' + (e.shortMessage || e.message), 'bad'));
+else loadTree().catch((e) => { $('tree').textContent = 'Could not read the tree: ' + (e.shortMessage || e.message); });
 </script>
 </body>
 </html>
