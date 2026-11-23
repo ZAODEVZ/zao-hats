@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZAO Hats</title>
+<meta name="description" content="Make, edit and give ZAO hats on Optimism from your own wallet. Talks straight to the Hats Protocol contract.">
+<style>
+:root{--bg:#0b0b0f;--panel:#15151c;--line:#2a2a35;--text:#f2efe6;--muted:#9a978f;--gold:#e9c46a;--gold2:#f59e0b;--ok:#4ade80;--bad:#f87171}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#faf8f3;--panel:#fff;--line:#e5e1d6;--text:#17161a;--muted:#6b675f;--gold:#b7791f;--gold2:#c2410c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:19px;margin:0;color:var(--gold)}h1 span{color:var(--muted);font-weight:400;font-size:14px}
+button{background:var(--gold);color:#111;border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:default}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:16px;max-width:1200px;margin:0 auto}
+@media (max-width:800px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.tree{max-height:72vh;overflow:auto}
+.hat{display:flex;gap:8px;align-items:center;padding:5px 6px;border-radius:6px;cursor:pointer}
+.hat:hover,.hat.sel{background:rgba(233,196,106,.12)}
+.hat img{width:24px;height:24px;border-radius:4px;object-fit:cover;background:#222;flex:none}
+.hid{color:var(--muted);font-family:Consolas,monospace;font-size:12px;flex:none}.hname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.off{opacity:.45}.tag{font-size:11px;color:var(--muted);flex:none}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 3px}
+input,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.mono{font-family:Consolas,monospace;font-size:12px;word-break:break-all}
+#log{white-space:pre-wrap;font-family:Consolas,monospace;font-size:12px;color:var(--muted);max-height:160px;overflow:auto}
+.ok{color:var(--ok)}.bad{color:var(--bad)}h2{font-size:15px;margin:0 0 8px;color:var(--gold)}hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>ZAO Hats <span>tree 226 on Optimism</span></h1>
+  <div class="row" style="margin:0"><span id="who" class="mono"></span><button id="connect">Connect wallet</button></div>
+</header>
+<main>
+  <section class="card">
+    <h2>The tree</h2>
+    <div id="tree" class="tree">Loading the tree from Optimism...</div>
+  </section>
+  <section>
+    <div class="card" id="detail"><h2>Pick a hat</h2><p style="color:var(--muted)">Click any hat on the left to see it, make a hat under it, give it to someone, or change its name and image. Every change is signed by your own wallet. Nothing is stored here.</p></div>
+    <div class="card" style="margin-top:16px"><h2>Activity</h2><div id="log">Ready.</div></div>
+  </section>
+</main>
+<script type="module">
+import { createPublicClient, createWalletClient, custom, http, parseAbi, isAddress } from 'https://esm.sh/viem@2.21.55';
+import { optimism } from 'https://esm.sh/viem@2.21.55/chains';
+
+const HATS = '0x3bc1A0Ad72417f2d411118085256fC53CBdDd137';
+const NO_MODULE = '0x0000000000000000000000000000000000004A75';
+const TOP = 226;
+const abi = parseAbi([
+  'function viewHat(uint256) view returns (string details,uint32 maxSupply,uint32 supply,address eligibility,address toggle,string imageURI,uint16 lastHatId,bool mutable_,bool active)',
+  'function isWearerOfHat(address,uint256) view returns (bool)',
+  'function isAdminOfHat(address,uint256) view returns (bool)',
+  'function getNextId(uint256) view returns (uint256)',
+  'function createHat(uint256 _admin,string _details,uint32 _maxSupply,address _eligibility,address _toggle,bool _mutable,string _imageURI) returns (uint256)',
+  'function mintHat(uint256 _hatId,address _wearer) returns (bool)',
+  'function changeHatDetails(uint256 _hatId,string _newDetails)',
+  'function changeHatImageURI(uint256 _hatId,string _newImageURI)',
+  'function changeHatMaxSupply(uint256 _hatId,uint32 _newMaxSupply)',
+]);
+const pub = createPublicClient({ chain: optimism, transport: http('https://mainnet.optimism.io'), batch: { multicall: true } });
+let wallet = null, account = null, selected = null;
+const hats = new Map();
+const $ = (id) => document.getElementById(id);
+const log = (m, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = new Date().toLocaleTimeString() + '  ' + m; $('log').prepend(d); };
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ids: 32-bit top hat, then 16 bits per level
+const toId = (parts) => { let h = parts[0].toString(16).padStart(8, '0'); for (const p of parts.slice(1)) h += p.toString(16).padStart(4, '0'); return BigInt('0x' + h.padEnd(64, '0')); };
+const pretty = (id) => { const h = id.toString(16).padStart(64, '0'); const out = [parseInt(h.slice(0, 8), 16)]; for (let i = 8; i < 64; i += 4) { const v = parseInt(h.slice(i, i + 4), 16); if (!v) break; out.push(v); } return out; };
+const childId = (parent, n) => toId([...pretty(parent), n]);
+
+// names: plain text, JSON, or ipfs:// JSON (public gateways are slow, so fall back to the CID)
+const nameCache = new Map();
+try { for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem('zaoHatNames') || '{}'))) nameCache.set(k, v); } catch {}
+const saveNames = () => { try { localStorage.setItem('zaoHatNames', JSON.stringify(Object.fromEntries([...nameCache].filter(([, v]) => !v.startsWith('ipfs '))))); } catch {} };
+const quickName = (d) => !d ? '(no name)' : d.startsWith('ipfs://') ? 'loading...' : (() => { try { const j = JSON.parse(d); return j.data?.name || j.name || d; } catch { return d; } })();
+async function nameOf(details) {
+  if (!details) return '(no name)';
+  if (nameCache.has(details)) return nameCache.get(details);
+  let name = details;
+  try { const j = JSON.parse(details); name = j.data?.name || j.name || details; } catch {}
+  if (details.startsWith('ipfs://')) {
+    name = 'ipfs ' + details.slice(7, 17) + '...';
+    for (const gw of GATEWAYS) {
+      try { const r = await fetch(gw + details.slice(7), { signal: AbortSignal.timeout(8000) }); if (r.ok) { const j = await r.json(); name = j.data?.name || j.name || name; break; } } catch {}
+    }
+  }
+  nameCache.set(details, name); return name;
+}
+const GATEWAYS = ['https://gateway.pinata.cloud/ipfs/', 'https://gw.ipfs-lens.dev/ipfs/'];
+const img = (u) => !u ? '' : u.startsWith('ipfs://') ? GATEWAYS[0] + u.slice(7) : u;
+
+async function loadTree() {
+  hats.clear();
+  const queue = [toId([TOP])];
+  while (queue.length) {
+    const batch = queue.splice(0, 40);
+    const res = await Promise.all(batch.map((id) => pub.readContract({ address: HATS, abi, functionName: 'viewHat', args: [id] })));
+    res.forEach((v, i) => {
+      const id = batch[i];
+      if (v[1] === 0 && !v[0]) return; // not created
+      hats.set(id, { id, details: v[0], max: v[1], supply: v[2], eligibility: v[3], toggle: v[4], image: v[5], last: v[6], mutable: v[7], active: v[8] });
+      for (let n = 1; n <= v[6]; n++) queue.push(childId(id, n));
+    });
+  }
+  for (const h of hats.values()) h.name = nameCache.get(h.details) || quickName(h.details);
+  render();
+  log('Tree loaded: ' + hats.size + ' hats. Names filling in...', 'ok');
+  const all = [...hats.values()].filter((h) => h.details.startsWith('ipfs://') && !nameCache.has(h.details));
+  for (let i = 0; i < all.length; i += 8) { await Promise.all(all.slice(i, i + 8).map(async (h) => { h.name = await nameOf(h.details); })); render(); }
+  saveNames();
+}
+
+function render() {
+  const t = $('tree'); t.innerHTML = '';
+  const sorted = [...hats.values()].sort((a, b) => (a.id < b.id ? -1 : 1));
+  for (const h of sorted) {
+    const p = pretty(h.id); const d = document.createElement('div');
+    d.className = 'hat' + (h.active ? '' : ' off') + (selected === h.id ? ' sel' : '');
+    d.style.paddingLeft = (6 + (p.length - 1) * 16) + 'px';
+    d.innerHTML = (h.image ? `<img src="${esc(img(h.image))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<img alt="">') +
+      `<span class="hid">${p.join('.')}</span><span class="hname">${esc(h.name)}</span><span class="tag">${h.supply}/${h.max}</span>`;
+    d.onclick = () => select(h.id); t.appendChild(d);
+  }
+}
+
+async function select(id) {
+  selected = id; render(); const h = hats.get(id); const p = pretty(id).join('.');
+  const admin = account ? await pub.readContract({ address: HATS, abi, functionName: 'isAdminOfHat', args: [account, id] }).catch(() => false) : null;
+  $('detail').innerHTML = `
+    <h2>${esc(h.name)}</h2>
+    <div class="mono">${p} &middot; ${h.active ? 'active' : 'off'} &middot; worn ${h.supply} of ${h.max} &middot; ${h.mutable ? 'editable' : 'locked'}</div>
+    <div class="mono" style="margin-top:4px">${'0x' + id.toString(16).padStart(64, '0')}</div>
+    <p style="color:var(--muted)">${account ? (admin ? '<span class="ok">Your wallet is an admin of this hat.</span>' : '<span class="bad">Your wallet is not an admin of this hat, so changes will fail.</span>') : 'Connect your wallet to make changes.'}</p>
+    <label>Does this address wear it?</label><div class="row" style="margin:0"><input id="chk" placeholder="0x..."><button class="ghost" id="chkb">Check</button></div>
+    <hr><h2>Give this hat to someone</h2>
+    <label>Their wallet address</label><input id="mintTo" placeholder="0x...">
+    <div class="row"><button id="mintb">Give hat</button></div>
+    <hr><h2>Make a hat under this one</h2>
+    <label>Name</label><input id="cName" placeholder="Zoostr">
+    <label>Image link (PNG or JPG)</label><input id="cImg" placeholder="https://...">
+    <label>How many people can wear it</label><input id="cMax" type="number" value="10000" min="1">
+    <div class="row"><button id="createb">Make hat ${p}.${h.last + 1}</button></div>
+    <hr><h2>Change this hat</h2>
+    <label>New name</label><input id="eName" value="${esc(h.name)}">
+    <div class="row"><button class="ghost" id="nameb">Save name</button></div>
+    <label>New image link</label><input id="eImg" value="${esc(h.image)}">
+    <div class="row"><button class="ghost" id="imgb">Save image</button></div>
+    <label>New max wearers</label><input id="eMax" type="number" value="${h.max}" min="${h.supply}">
+    <div class="row"><button class="ghost" id="maxb">Save max</button></div>`;
+  $('chkb').onclick = async () => { const a = $('chk').value.trim(); if (!isAddress(a)) return log('That is not a wallet address.', 'bad'); const w = await pub.readContract({ address: HATS, abi, functionName: 'isWearerOfHat', args: [a, id] }); log(`${a.slice(0, 8)}... ${w ? 'wears' : 'does not wear'} ${p}`, w ? 'ok' : ''); };
+  $('mintb').onclick = () => { const a = $('mintTo').value.trim(); if (!isAddress(a)) return log('That is not a wallet address.', 'bad'); send('mintHat', [id, a], `Gave ${p} to ${a.slice(0, 8)}...`); };
+  $('createb').onclick = () => { const n = $('cName').value.trim(); if (!n) return log('Give the hat a name first.', 'bad'); send('createHat', [id, n, Number($('cMax').value || 1), NO_MODULE, NO_MODULE, true, $('cImg').value.trim()], `Made "${n}" under ${p}`); };
+  $('nameb').onclick = () => send('changeHatDetails', [id, $('eName').value.trim()], `Renamed ${p}`);
+  $('imgb').onclick = () => send('changeHatImageURI', [id, $('eImg').value.trim()], `New image on ${p}`);
+  $('maxb').onclick = () => send('changeHatMaxSupply', [id, Number($('eMax').value)], `New max on ${p}`);
+}
+
+async function send(fn, args, done) {
+  if (!wallet) return log('Connect your wallet first.', 'bad');
+  try {
+    await pub.simulateContract({ address: HATS, abi, functionName: fn, args, account });
+    log('Check passed, confirm in your wallet...');
+    const hash = await wallet.writeContract({ address: HATS, abi, functionName: fn, args, account, chain: optimism });
+    log('Sent: ' + hash);
+    await pub.waitForTransactionReceipt({ hash });
+    log(done + '. Done.', 'ok');
+    await loadTree(); if (selected) select(selected);
+  } catch (e) { log('Stopped: ' + (e.shortMessage || e.message), 'bad'); }
+}
+
+$('connect').onclick = async () => {
+  if (!window.ethereum) return log('No wallet found in this browser. Open this page in MetaMask or Rabby.', 'bad');
+  wallet = createWalletClient({ chain: optimism, transport: custom(window.ethereum) });
+  [account] = await wallet.requestAddresses();
+  try { await wallet.switchChain({ id: optimism.id }); } catch { log('Switch your wallet to Optimism.', 'bad'); }
+  $('who').textContent = account.slice(0, 6) + '...' + account.slice(-4); $('connect').textContent = 'Connected';
+  log('Wallet connected.', 'ok'); if (selected) select(selected);
+};
+
+loadTree().catch((e) => { $('tree').textContent = 'Could not read the tree: ' + (e.shortMessage || e.message); });
+</script>
+</body>
+</html>
