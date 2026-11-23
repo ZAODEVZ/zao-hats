@@ -61,6 +61,7 @@ const abi = parseAbi([
   'function changeHatDetails(uint256 _hatId,string _newDetails)',
   'function changeHatImageURI(uint256 _hatId,string _newImageURI)',
   'function changeHatMaxSupply(uint256 _hatId,uint32 _newMaxSupply)',
+  'function batchCreateHats(uint256[] _admins,string[] _details,uint32[] _maxSupplies,address[] _eligibilityModules,address[] _toggleModules,bool[] _mutables,string[] _imageURIs) returns (bool)',
 ]);
 const pub = createPublicClient({ chain: optimism, transport: http('https://mainnet.optimism.io'), batch: { multicall: true } });
 let wallet = null, account = null, selected = null;
@@ -146,6 +147,12 @@ async function select(id) {
     <label>Image link (PNG or JPG)</label><input id="cImg" placeholder="https://...">
     <label>How many people can wear it</label><input id="cMax" type="number" value="10000" min="1">
     <div class="row"><button id="createb">Make hat ${p}.${h.last + 1}</button></div>
+    <hr><h2>Set up a project here (one signature)</h2>
+    <p style="color:var(--muted);margin:0">Makes a Manager hat under this hat, and a member hat under the Manager, in one transaction.</p>
+    <label>Project name</label><input id="pName" placeholder="Zoostr">
+    <label>Image link (PNG or JPG)</label><input id="pImg" placeholder="https://...">
+    <label>How many members</label><input id="pMax" type="number" value="10000" min="1">
+    <div class="row"><button id="projb">Make ${p}.${h.last + 1} Manager + ${p}.${h.last + 1}.1 member</button></div>
     <hr><h2>Change this hat</h2>
     <label>New name</label><input id="eName" value="${esc(h.name)}">
     <div class="row"><button class="ghost" id="nameb">Save name</button></div>
@@ -156,7 +163,12 @@ async function select(id) {
   $('chkb').onclick = async () => { const a = $('chk').value.trim(); if (!isAddress(a)) return log('That is not a wallet address.', 'bad'); const w = await pub.readContract({ address: HATS, abi, functionName: 'isWearerOfHat', args: [a, id] }); log(`${a.slice(0, 8)}... ${w ? 'wears' : 'does not wear'} ${p}`, w ? 'ok' : ''); };
   $('mintb').onclick = () => { const a = $('mintTo').value.trim(); if (!isAddress(a)) return log('That is not a wallet address.', 'bad'); send('mintHat', [id, a], `Gave ${p} to ${a.slice(0, 8)}...`); };
   $('createb').onclick = () => { const n = $('cName').value.trim(); if (!n) return log('Give the hat a name first.', 'bad'); send('createHat', [id, n, Number($('cMax').value || 1), NO_MODULE, NO_MODULE, true, $('cImg').value.trim()], `Made "${n}" under ${p}`); };
-  $('nameb').onclick = () => send('changeHatDetails', [id, $('eName').value.trim()], `Renamed ${p}`);
+  $('projb').onclick = () => {
+    const n = $('pName').value.trim(); if (!n) return log('Give the project a name first.', 'bad');
+    const mgr = childId(id, h.last + 1); const im = $('pImg').value.trim();
+    send('batchCreateHats', [[id, mgr], [n + ' Manager', n], [5, Number($('pMax').value || 1)], [NO_MODULE, NO_MODULE], [NO_MODULE, NO_MODULE], [true, true], [im, im]], `Made ${n} Manager and ${n} under ${p}`);
+  };
+  $('nameb').onclick =() => send('changeHatDetails', [id, $('eName').value.trim()], `Renamed ${p}`);
   $('imgb').onclick = () => send('changeHatImageURI', [id, $('eImg').value.trim()], `New image on ${p}`);
   $('maxb').onclick = () => send('changeHatMaxSupply', [id, Number($('eMax').value)], `New max on ${p}`);
 }
