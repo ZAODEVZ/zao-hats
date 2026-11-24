@@ -1,0 +1,3068 @@
+{
+ "tree": 226,
+ "chain": "optimism",
+ "hats_contract": "0x3bc1A0Ad72417f2d411118085256fC53CBdDd137",
+ "read_at": "2026-11-24T21:00:30.563Z",
+ "hats": [
+  {
+   "id": "0xe200000000000000000000000000000000000000000000000000000000",
+   "name": "ZAO",
+   "details_uri": "ipfs://bafkreielphtdbymss77fsz3p3qzfdfflyf5iajypcqusytdauwvrptxgh4",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO",
+     "description": ""
+    }
+   }
+  },
+  {
+   "id": "0xe200010000000000000000000000000000000000000000000000000000",
+   "name": "Configurator",
+   "details_uri": "ipfs://bafkreihw7daayxjwhqxtaypp5oy7u4p2ozuzuywfunwkp4vnkhg62kr7ti",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Configurator",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     },
+     "guilds": [],
+     "spaces": []
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000000000000000000000000000000000000000000000000",
+   "name": "Governance Council",
+   "details_uri": "ipfs://bafkreied552lcehqvs7ro6xxlqfj64qlacim42pyare263ec3n67fbnhdm",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Governance Council",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     },
+     "guilds": [],
+     "spaces": []
+    }
+   }
+  },
+  {
+   "id": "0xe200010002000000000000000000000000000000000000000000000000",
+   "name": "Governance Council Members",
+   "details_uri": "ipfs://bafkreifrxabev7ew7ccqgjyb7skunafns3dqynfod4m3jfqy7wkmyewo6e",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Governance Council Members",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000100000000000000000000000000000000000000000000",
+   "name": "Community",
+   "details_uri": "ipfs://bafkreib77gb6utmafbvn5hcjlljx4czoayij5uqjr2jqk3jrdozdl3daoq",
+   "image_uri": "ipfs://bafybeicfy2myw3zqudlarkgtk4gjabrl5iuh4ztefv2akcw3uavno2oo4e",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Community",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000200000000000000000000000000000000000000000000",
+   "name": "Location",
+   "details_uri": "ipfs://bafkreifbqpvdy7gedz2nks7ixsuosiayns7y7f5mmmsjq5bv3w6ccvaxqy",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Location",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000300000000000000000000000000000000000000000000",
+   "name": "ZAO 101",
+   "details_uri": "ipfs://bafkreidphglapsorqnzf2baeentthvg5zy74ynjv5gunawnxzm2dngjct4",
+   "image_uri": "ipfs://bafybeiariisbxhwlirbizpedkejmu3empn7xopcgr5kc6bx64yzv6mzz6y",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO 101",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000400000000000000000000000000000000000000000000",
+   "name": "ZAO Fractals",
+   "details_uri": "ipfs://bafkreih5riivmqavkz65lvdhgcrxfhaheeukwik7zrfgstzwbteri3f76q",
+   "image_uri": "ipfs://bafybeif3752k3uuqbp3qn4qlky4kv5tslnsswhijx27l2eqsw4yetxxvxm",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO Fractals",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500000000000000000000000000000000000000000000",
+   "name": "Wave WarZ DAO",
+   "details_uri": "ipfs://bafkreigafnjidmpzinux2vnobfkhfg373qr6mxlaxd4x6ec3oeaeozbzmi",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Wave WarZ DAO",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000600000000000000000000000000000000000000000000",
+   "name": "ZAO FESTIVALS",
+   "details_uri": "ipfs://bafkreifrj3by3lohuahm5pdihnc6wq4us7ukpvygymemnmyz75ksecguxi",
+   "image_uri": "ipfs://bafybeiasv76thvhf6qot4k2atz3gi43bu7ymbn543xs5pcrrdi7rpm2ove",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO FESTIVALS",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000700000000000000000000000000000000000000000000",
+   "name": "ZTalent Newsletter",
+   "details_uri": "ipfs://bafkreicibhpuskcnimdxvw6kbfxjoxygnrd5uhq3u7udr5fvhuol36r6ni",
+   "image_uri": "ipfs://bafybeiba5s3zxjn45zt2aswhhrwwqetzdck4vi6cdxirmrekscpwrbwfwe",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZTalent Newsletter",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000800000000000000000000000000000000000000000000",
+   "name": "ZAO Cards",
+   "details_uri": "ipfs://bafkreiaihkejr72i7idtp5v7wsg5kjdryo3f2fn5y3xo2lpxrh765fljgq",
+   "image_uri": "ipfs://bafybeiac3stgiauigvdxur62wj2y7bpnnngjeeqhyxzwamr2ebcwshtsuy",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO Cards",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000900000000000000000000000000000000000000000000",
+   "name": "Student $LOANZ",
+   "details_uri": "ipfs://bafkreicnitoijdkxldcezr6umsdq6znp7d6ds2khjmjfsenud3fmyqof6m",
+   "image_uri": "ipfs://bafkreiby7ja6p5ox4jfgcsuvlqsf2gxcjr2pp6zkzyhhvflfnn4nhl3dla",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Student $LOANZ",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000a00000000000000000000000000000000000000000000",
+   "name": "ZAO Calendar",
+   "details_uri": "ipfs://bafkreiauw3hhqj463vhyvpmizh36ys7amgzrotezqxelfbtvhdhrmflexm",
+   "image_uri": "ipfs://bafybeigmnzo4tm4cny3onuvk72vmabckdebguythftaqleysxbu4vhust4",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO Calendar",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000b00000000000000000000000000000000000000000000",
+   "name": "Zoostr",
+   "details_uri": "Zoostr",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": null
+  },
+  {
+   "id": "0xe200010001000c00000000000000000000000000000000000000000000",
+   "name": "ATTA ZAO USA",
+   "details_uri": "ATTA ZAO USA",
+   "image_uri": "ipfs://bafkreidmvl2k4xhmlunosutae3je7osgvalivbgeomq7xjjkubzbjrwgdu",
+   "details": null
+  },
+  {
+   "id": "0xe200010001000d00000000000000000000000000000000000000000000",
+   "name": "COC ConcertZ",
+   "details_uri": "ipfs://bafkreicemvntxfkrkzfdh4f2rk2fgth6bhfz2e2qmbl6mvrjnjzvpuiu6u",
+   "image_uri": "ipfs://bafkreifkvru5agbzlhoi6wstshicek43zq6edpl7f4abkeyr7z556cjxle",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "COC ConcertZ",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000e00000000000000000000000000000000000000000000",
+   "name": "MIDI-ZAO-NKZ",
+   "details_uri": "ipfs://bafkreibn3xnbetzmifmrnjvarbxtfo4bcifasaxxheojgee64ouuyewpgu",
+   "image_uri": "ipfs://bafybeiesbuyqnx6gtpxwduq5qkwsxnztuz2zcxuf4kewli34ty32ncw6eu",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "MIDI-ZAO-NKZ",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000f00000000000000000000000000000000000000000000",
+   "name": "Let's Talk about Web 3",
+   "details_uri": "ipfs://bafkreieb5lznnshkn24vmzes6zivtknuwsm6t42eueuo63wlfzuw5nropa",
+   "image_uri": "ipfs://bafybeifdfrh5zwsxsew2rrkrnczjyrpfj4evsyj7bgabftmyi5birnxiwq",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Let's Talk about Web 3",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001001000000000000000000000000000000000000000000000",
+   "name": "Sparkz",
+   "details_uri": "ipfs://bafkreihml2jdpcspts646vr2ozf6st6h3ov2xxjdulsaao7rglvumdy6zy",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Sparkz",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001001100000000000000000000000000000000000000000000",
+   "name": "SONGCHAIN",
+   "details_uri": "ipfs://bafkreiare3w3nal7jhfkm5ka7jwqj4mp5z5pww5tudbu6mkitd36k56r24",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "SONGCHAIN",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001001200000000000000000000000000000000000000000000",
+   "name": "New Hat",
+   "details_uri": "ipfs://bafkreiex2q3px6dxzfr43juz4tiaqgbrn34wpiewcv73yujpm24jtzkghm",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "New Hat",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000100010000000000000000000000000000000000000000",
+   "name": "Community Manager",
+   "details_uri": "ipfs://bafkreigmny4kswl3abiira7vspva2owsycp5zstmwbkfa77bgdqhuwq4te",
+   "image_uri": "ipfs://bafybeicfy2myw3zqudlarkgtk4gjabrl5iuh4ztefv2akcw3uavno2oo4e",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Community Manager",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     },
+     "guilds": [],
+     "spaces": []
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000200010000000000000000000000000000000000000000",
+   "name": "Location Manager",
+   "details_uri": "ipfs://bafkreieaeczs72uslagfehvzjrvfeo66e6zhvrgsilfzroxhxioiv3lcdq",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Location Manager",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000300010000000000000000000000000000000000000000",
+   "name": "ZAO 101 Manager",
+   "details_uri": "ipfs://bafkreie6lmnkks24c2ji4dh6eccggswpnh2v2epw3utfx6rbl7q3go65vy",
+   "image_uri": "ipfs://bafybeiariisbxhwlirbizpedkejmu3empn7xopcgr5kc6bx64yzv6mzz6y",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO 101 Manager",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000400010000000000000000000000000000000000000000",
+   "name": "ZAO FRACTALS Manager",
+   "details_uri": "ipfs://bafkreif66zedewzmm4l6oq2bmzeldy6gn2uh6asargkaqa23tylgr2hcae",
+   "image_uri": "ipfs://bafybeif3752k3uuqbp3qn4qlky4kv5tslnsswhijx27l2eqsw4yetxxvxm",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO FRACTALS Manager",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010000000000000000000000000000000000000000",
+   "name": "Wave WarZ DAO Manager",
+   "details_uri": "ipfs://bafkreif2mtfry343zcdw724g7bpphcg4y76m3rwjogxtblm7agag5qo7f4",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Wave WarZ DAO Manager",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500020000000000000000000000000000000000000000",
+   "name": "New Hat",
+   "details_uri": "ipfs://bafkreiex2q3px6dxzfr43juz4tiaqgbrn34wpiewcv73yujpm24jtzkghm",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "New Hat",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500030000000000000000000000000000000000000000",
+   "name": "WaveWarZ Africa",
+   "details_uri": "ipfs://bafkreib3cokbzikbjkdwi4slapwbhmdit5auaptshc3iad7krqbhebf3j4",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "WaveWarZ Africa",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000600010000000000000000000000000000000000000000",
+   "name": "ZAO FESTIVALS Manager",
+   "details_uri": "ipfs://bafkreiacmxhyivlmyg37i7zlpvu2e3eci2m5xvrf5x7xpkgxq3u2rfnp6y",
+   "image_uri": "ipfs://bafybeiasv76thvhf6qot4k2atz3gi43bu7ymbn543xs5pcrrdi7rpm2ove",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO FESTIVALS Manager",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000700010000000000000000000000000000000000000000",
+   "name": "ZTalent Newsletter Manager",
+   "details_uri": "ipfs://bafkreidy4jiwkac66maqnhmtebt3kj2akudysg5l4u4gxeupw35kaubi6i",
+   "image_uri": "ipfs://bafybeiba5s3zxjn45zt2aswhhrwwqetzdck4vi6cdxirmrekscpwrbwfwe",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZTalent Newsletter Manager",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000800010000000000000000000000000000000000000000",
+   "name": "ZAO CARDS COMMUNITY MANAGER",
+   "details_uri": "ipfs://bafkreidadabwn4c2uzk3mcjma4h5s5bvxn2x64c2qg3w5j5dazg66yn6sy",
+   "image_uri": "ipfs://bafybeiac3stgiauigvdxur62wj2y7bpnnngjeeqhyxzwamr2ebcwshtsuy",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO CARDS COMMUNITY MANAGER",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000800020000000000000000000000000000000000000000",
+   "name": "ZAO CARDS Creative Director",
+   "details_uri": "ipfs://bafkreihzksf74xbuifszuwbo55ipvmhl66enrubvwolbduqjwdjv72476q",
+   "image_uri": "ipfs://bafybeiac3stgiauigvdxur62wj2y7bpnnngjeeqhyxzwamr2ebcwshtsuy",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO CARDS Creative Director",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000900010000000000000000000000000000000000000000",
+   "name": "$LOANZ Managers",
+   "details_uri": "ipfs://bafkreidgeaegms7tzgdiy7u2pv44wsvfuqbktah3ggv7qzv6i4ihmu35q4",
+   "image_uri": "ipfs://bafkreiby7ja6p5ox4jfgcsuvlqsf2gxcjr2pp6zkzyhhvflfnn4nhl3dla",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "$LOANZ Managers",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000a00010000000000000000000000000000000000000000",
+   "name": "ZAO Calendar Manager",
+   "details_uri": "ipfs://bafkreibp74nr3nab6pv7xh32o6daaoa3rhcea3goddmsmpsz4jsidcwjlq",
+   "image_uri": "ipfs://bafybeigmnzo4tm4cny3onuvk72vmabckdebguythftaqleysxbu4vhust4",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO Calendar Manager",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000b00010000000000000000000000000000000000000000",
+   "name": "Zoostr Manager",
+   "details_uri": "Zoostr Manager",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": null
+  },
+  {
+   "id": "0xe200010001000e00010000000000000000000000000000000000000000",
+   "name": "Zen-Sai",
+   "details_uri": "ipfs://bafkreicuvrzewsuj6fnbhm4aualya6dkhmapdvjvj6iqyqexfxja2g42ui",
+   "image_uri": "ipfs://bafybeiesbuyqnx6gtpxwduq5qkwsxnztuz2zcxuf4kewli34ty32ncw6eu",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Zen-Sai",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000e00020000000000000000000000000000000000000000",
+   "name": "Zen-Sai",
+   "details_uri": "ipfs://bafkreicuvrzewsuj6fnbhm4aualya6dkhmapdvjvj6iqyqexfxja2g42ui",
+   "image_uri": "ipfs://bafybeiesbuyqnx6gtpxwduq5qkwsxnztuz2zcxuf4kewli34ty32ncw6eu",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Zen-Sai",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000f00010000000000000000000000000000000000000000",
+   "name": "LTAW3 Season 1 ",
+   "details_uri": "ipfs://bafkreigkvr3g7jpx62vepidhk6idggfwvlmoaxfjwkj7ug5h42urtnfg6a",
+   "image_uri": "ipfs://bafybeifdfrh5zwsxsew2rrkrnczjyrpfj4evsyj7bgabftmyi5birnxiwq",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "LTAW3 Season 1 ",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000f00020000000000000000000000000000000000000000",
+   "name": "LTAW3 Season 2",
+   "details_uri": "ipfs://bafkreiastqgflsp5lmsm4j5w7nd55jtt32sass37y42a2jew4uhbkrqjda",
+   "image_uri": "ipfs://bafybeifdfrh5zwsxsew2rrkrnczjyrpfj4evsyj7bgabftmyi5birnxiwq",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "LTAW3 Season 2",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000f00030000000000000000000000000000000000000000",
+   "name": "LTAW3 Season 3",
+   "details_uri": "ipfs://bafkreicwp32kmuk3x3ughj34o3p53kkau27vbq7k7jy6nr6bglcnnvsqoq",
+   "image_uri": "ipfs://bafybeiex7q443tbigqdtp6rlzdl5ezzgchqs5wjxxj5syzk2246bab6tr4",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "LTAW3 Season 3",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000100010001000000000000000000000000000000000000",
+   "name": "Audio Artist",
+   "details_uri": "ipfs://bafkreih5xkv7j64w774aria4avymavie6yzux55e7sfdtocesndbmhw5cu",
+   "image_uri": "ipfs://bafybeiel6h2v7ls4tvd2267sdc7gwi3r4j6ivcmk2djvaufx56gft6tjmm",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Audio Artist",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000100010002000000000000000000000000000000000000",
+   "name": "Visual Artist",
+   "details_uri": "ipfs://bafkreiayycpkwtnqtnwf4hfhwil3qi2j6jxtgd36rohi35ifjtbethdtn4",
+   "image_uri": "ipfs://bafybeidwhx472fn2dtk5gi6vwpl6muc6lz56l6izoupr6dpulccqizja44",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Visual Artist",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000100010003000000000000000000000000000000000000",
+   "name": "Entrepreneur",
+   "details_uri": "ipfs://bafkreibpbwx7atakcbdazyrlubfwr77j5nylkbwpnlkf5u5ssp5xrkxin4",
+   "image_uri": "ipfs://bafybeibmni74nmyt7g73ti3ypvoo4aco2ltyakztph5et32xjwj6slwhdu",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Entrepreneur",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000100010004000000000000000000000000000000000000",
+   "name": "Developer",
+   "details_uri": "ipfs://bafkreifjpcmbdxxlyrwoar63dtbt7cmteevlnb4lalmw3fggselodks4ti",
+   "image_uri": "ipfs://bafybeigf7zeygrufntfrgyhh4uu5e6hxwlcknjhj4g6yhc5z3mvxz2cypu",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Developer",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000200010001000000000000000000000000000000000000",
+   "name": "ANON",
+   "details_uri": "ipfs://bafkreig2qy3pqyiph5uutl2evsqjqsx6aazjkxl67gvxcymivqybxwyf4i",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ANON",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000200010002000000000000000000000000000000000000",
+   "name": "North America",
+   "details_uri": "ipfs://bafkreiathhow24cy3v3olheasimyxi56ilg5kebzzs3re7pfudihpljle4",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "North America",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000200010003000000000000000000000000000000000000",
+   "name": "South America",
+   "details_uri": "ipfs://bafkreiesycjsxclqyt6hwda4yosnrvmjhecajsms5j76eo4bzz4uv6hrmy",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "South America",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000200010004000000000000000000000000000000000000",
+   "name": "Europe",
+   "details_uri": "ipfs://bafkreia4vhwe354igf6aniww4dknhvrf77d2ima4ea3tyv44xxmscq6b4y",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Europe",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000200010005000000000000000000000000000000000000",
+   "name": "Africa",
+   "details_uri": "ipfs://bafkreiehi47z5ilg366nciwh7uufnhvs7hmybe7gbvykejzci5vs5wncse",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Africa",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000200010006000000000000000000000000000000000000",
+   "name": "Asia",
+   "details_uri": "ipfs://bafkreiaakown7c43tz3nbjyczhdcy4vdz7t6jdhttt2lyvfuetfadwobdq",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Asia",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000200010007000000000000000000000000000000000000",
+   "name": "Australia",
+   "details_uri": "ipfs://bafkreidqeqnhl3v25mpcppmk3dyclhapwnvahzq3vy6bfmjelb4rbzb2ie",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Australia",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000300010001000000000000000000000000000000000000",
+   "name": "ZAO 101 Quests",
+   "details_uri": "ipfs://bafkreidragek4funu2zug6b7hoco2ije4etlzxntkhjsfrkyrk5uss7lj4",
+   "image_uri": "ipfs://bafybeiariisbxhwlirbizpedkejmu3empn7xopcgr5kc6bx64yzv6mzz6y",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO 101 Quests",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000300010002000000000000000000000000000000000000",
+   "name": "ZAO 101 Historian",
+   "details_uri": "ipfs://bafkreif4lo7poqdzntwjnoynebar45luyak5hlld2cndq7fg6kyqqmlzoe",
+   "image_uri": "ipfs://bafybeiariisbxhwlirbizpedkejmu3empn7xopcgr5kc6bx64yzv6mzz6y",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO 101 Historian",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000300010003000000000000000000000000000000000000",
+   "name": "ZAO 101 Content Creator",
+   "details_uri": "ipfs://bafkreie75lw27eu425mypnwi2i227euhrpg3w6xcwyy633ogruqykhguxm",
+   "image_uri": "ipfs://bafybeiariisbxhwlirbizpedkejmu3empn7xopcgr5kc6bx64yzv6mzz6y",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO 101 Content Creator",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000400010001000000000000000000000000000000000000",
+   "name": "ZAO FRACTAL Community Member",
+   "details_uri": "ipfs://bafkreih3dkm7cwxtdsonsu3fyuuuecrus4degx6itsyn7twcpstkq6udjy",
+   "image_uri": "ipfs://bafybeif3752k3uuqbp3qn4qlky4kv5tslnsswhijx27l2eqsw4yetxxvxm",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO FRACTAL Community Member",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010001000000000000000000000000000000000000",
+   "name": "WaveWarZ V1",
+   "details_uri": "ipfs://bafkreidq5twj3etmxlw7citiwcrbeuq5sv6p52xpltsu5ret4lfawvav7m",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "WaveWarZ V1",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010002000000000000000000000000000000000000",
+   "name": "WaveWarZ V2",
+   "details_uri": "ipfs://bafkreifjkgjbweqvf4pldprgcoyzbpg46myc2skp7w5wrb2wqxckd57q6y",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "WaveWarZ V2",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010003000000000000000000000000000000000000",
+   "name": "WaveWarZ Participants",
+   "details_uri": "ipfs://bafkreie25ioxi3dhvlbqcdhhwak7xz7x5qyil6eprfkvsyo2icuhnsb7oa",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "WaveWarZ Participants",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000600010001000000000000000000000000000000000000",
+   "name": "ZAO-PALOOZA",
+   "details_uri": "ipfs://bafkreig7k6c5qlq6ymeihnxwype5xwoqahrpjq5leesnhexrosn34bnb4y",
+   "image_uri": "ipfs://bafybeidg3z6zn7w35nmpe3ea5ykbu3ax3l6oplthqzc6t6rgesez3enmhe",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO-PALOOZA",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000600010002000000000000000000000000000000000000",
+   "name": "ZAO-CHELLA",
+   "details_uri": "ipfs://bafkreihhl3cekaix3pmazws4vpm4savslp5a5k5ilwmy5yeeo3euou2ac4",
+   "image_uri": "ipfs://bafybeigxjfhor2a4z6bsfcjhtu64i5jgjh64wgvtawawlqn2jill5mhb6u",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO-CHELLA",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000700010001000000000000000000000000000000000000",
+   "name": "ZAO Community Newsletter",
+   "details_uri": "ipfs://bafkreifyo7zlkx7wkjf4r32k44ibliyy64fl67ce76twmvmq5mgbknbh7i",
+   "image_uri": "ipfs://bafybeiba5s3zxjn45zt2aswhhrwwqetzdck4vi6cdxirmrekscpwrbwfwe",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO Community Newsletter",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000700010002000000000000000000000000000000000000",
+   "name": "ZTalent Newsletter Writer",
+   "details_uri": "ipfs://bafkreifipsr7g43gmo2not5loui65rbqnq5u64u7l7gldjw2d3qie4kzla",
+   "image_uri": "ipfs://bafybeiba5s3zxjn45zt2aswhhrwwqetzdck4vi6cdxirmrekscpwrbwfwe",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZTalent Newsletter Writer",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000700010003000000000000000000000000000000000000",
+   "name": "ZTalent Newsletter Editor",
+   "details_uri": "ipfs://bafkreidzj5jdrhjdfde6n4romtynklegprgtcls76jve4kywbx3vzlmw3u",
+   "image_uri": "ipfs://bafybeiba5s3zxjn45zt2aswhhrwwqetzdck4vi6cdxirmrekscpwrbwfwe",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZTalent Newsletter Editor",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000800010001000000000000000000000000000000000000",
+   "name": "ZAO-PALOOZA Edition Cards",
+   "details_uri": "ipfs://bafkreia4prc7zigdl6dznqm2k5zjr2w2ln7llexdkbenjygmdjlmmhtsem",
+   "image_uri": "ipfs://bafybeiac3stgiauigvdxur62wj2y7bpnnngjeeqhyxzwamr2ebcwshtsuy",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO-PALOOZA Edition Cards",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000900010001000000000000000000000000000000000000",
+   "name": "$LOANZ Officer",
+   "details_uri": "ipfs://bafkreibwnbx2pkbup6kicm7lfebjjwyjojq7qfygymuglwhtph7pijhk6q",
+   "image_uri": "ipfs://bafkreiby7ja6p5ox4jfgcsuvlqsf2gxcjr2pp6zkzyhhvflfnn4nhl3dla",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "$LOANZ Officer",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000a00010001000000000000000000000000000000000000",
+   "name": "Raiding Squad",
+   "details_uri": "ipfs://bafkreiawfu2djsmuukziuducvx6st2hedpg7gpxg3g3qa3uuhugnnnmnd4",
+   "image_uri": "ipfs://bafybeigmnzo4tm4cny3onuvk72vmabckdebguythftaqleysxbu4vhust4",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Raiding Squad",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000b00010001000000000000000000000000000000000000",
+   "name": "Zoostr Free Hat",
+   "details_uri": "Zoostr Free Hat",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": null
+  },
+  {
+   "id": "0xe200010001000e00010001000000000000000000000000000000000000",
+   "name": "Master Producer",
+   "details_uri": "ipfs://bafkreidr6mfkr47cbomy4dfofxplnr2mkdt77n2vjfr5hwjmmpjbwqmplm",
+   "image_uri": "ipfs://bafybeiesbuyqnx6gtpxwduq5qkwsxnztuz2zcxuf4kewli34ty32ncw6eu",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Master Producer",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000f00020001000000000000000000000000000000000000",
+   "name": "LTAW3 Season 2 Hosts",
+   "details_uri": "ipfs://bafkreigutvl6isrj6hxkw2hllnpxui7dihivqbogglkfo3aecwk6lt5kiy",
+   "image_uri": "ipfs://bafybeifdfrh5zwsxsew2rrkrnczjyrpfj4evsyj7bgabftmyi5birnxiwq",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "LTAW3 Season 2 Hosts",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000f00020002000000000000000000000000000000000000",
+   "name": "LTAW3 Season 2 Guests",
+   "details_uri": "ipfs://bafkreibvmpehchidls34gsaswyuo3fhz3pvwigbnnasxjbkbu6dzwlwcqy",
+   "image_uri": "ipfs://bafybeifdfrh5zwsxsew2rrkrnczjyrpfj4evsyj7bgabftmyi5birnxiwq",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "LTAW3 Season 2 Guests",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000f00020003000000000000000000000000000000000000",
+   "name": "LTAW3 S2 Hosts",
+   "details_uri": "ipfs://bafkreibgm5h36tu7vfsxjpvotz5x2a64jnxh5ra7o7pr2kr355mrwfbkci",
+   "image_uri": "ipfs://bafybeifdfrh5zwsxsew2rrkrnczjyrpfj4evsyj7bgabftmyi5birnxiwq",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "LTAW3 S2 Hosts",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000100010001000100000000000000000000000000000000",
+   "name": "Performer",
+   "details_uri": "ipfs://bafkreia3jfqvz6fjiveasgxdtbcgzokib6njd2jlpodzgcbeescxnbrggy",
+   "image_uri": "ipfs://bafybeiel6h2v7ls4tvd2267sdc7gwi3r4j6ivcmk2djvaufx56gft6tjmm",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Performer",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000100010001000200000000000000000000000000000000",
+   "name": "Sound Tech",
+   "details_uri": "ipfs://bafkreicxlrgmteiulmhrmbfpfvvpyzrxch6icoa3o5lo64byjxciw36qbi",
+   "image_uri": "ipfs://bafybeiel6h2v7ls4tvd2267sdc7gwi3r4j6ivcmk2djvaufx56gft6tjmm",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Sound Tech",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000100010001000300000000000000000000000000000000",
+   "name": "Beats",
+   "details_uri": "ipfs://bafkreihctnib7j5eog4quqvdnle7rwahv5ikyssxtw4rzisbc33yxgnshe",
+   "image_uri": "ipfs://bafybeiel6h2v7ls4tvd2267sdc7gwi3r4j6ivcmk2djvaufx56gft6tjmm",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Beats",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000100010001000400000000000000000000000000000000",
+   "name": "Sound Bites",
+   "details_uri": "ipfs://bafkreibqslnunezpfm3f6arift3kqd6xywutabtict7fvlnc2vb5g4tjdm",
+   "image_uri": "ipfs://bafybeiel6h2v7ls4tvd2267sdc7gwi3r4j6ivcmk2djvaufx56gft6tjmm",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Sound Bites",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000100010001000500000000000000000000000000000000",
+   "name": "Soundboard",
+   "details_uri": "ipfs://bafkreibzsqallgbyvbdielsmxbyvjljddnx4unbbhn3bur6lfsz7pj2gg4",
+   "image_uri": "ipfs://bafybeiel6h2v7ls4tvd2267sdc7gwi3r4j6ivcmk2djvaufx56gft6tjmm",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Soundboard",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000100010002000100000000000000000000000000000000",
+   "name": "Visual Design",
+   "details_uri": "ipfs://bafkreif3b7y2d3mn36a5cjxgwilrzlfbmpwucvyhbyb7su4aq4mxkqo3dm",
+   "image_uri": "ipfs://bafybeidwhx472fn2dtk5gi6vwpl6muc6lz56l6izoupr6dpulccqizja44",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Visual Design",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000100010002000200000000000000000000000000000000",
+   "name": "AR",
+   "details_uri": "ipfs://bafkreiac6pktzso3wmjwixfslom5ro6beyvyuzptqq2ie46qaixgwaimf4",
+   "image_uri": "ipfs://bafybeidwhx472fn2dtk5gi6vwpl6muc6lz56l6izoupr6dpulccqizja44",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "AR",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000100010002000300000000000000000000000000000000",
+   "name": "VR",
+   "details_uri": "ipfs://bafkreiaz5pl6zs6uzb46ffw5dkwrhpxbbcwmrws3vklqdohadg4t26f5hu",
+   "image_uri": "ipfs://bafybeidwhx472fn2dtk5gi6vwpl6muc6lz56l6izoupr6dpulccqizja44",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "VR",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000100010002000400000000000000000000000000000000",
+   "name": "Graphics",
+   "details_uri": "ipfs://bafkreihqe5nmbei54hhyasy2vb6haw5t6lfjigtjtgvbxau6pdvnxdddey",
+   "image_uri": "ipfs://bafybeidwhx472fn2dtk5gi6vwpl6muc6lz56l6izoupr6dpulccqizja44",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Graphics",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000100010002000500000000000000000000000000000000",
+   "name": "Animation",
+   "details_uri": "ipfs://bafkreigtgsnfgub4be32yoyxblurkdgg6nqlaaushjnjcf322mickknyoa",
+   "image_uri": "ipfs://bafybeidwhx472fn2dtk5gi6vwpl6muc6lz56l6izoupr6dpulccqizja44",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Animation",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000100010002000600000000000000000000000000000000",
+   "name": "Painting",
+   "details_uri": "ipfs://bafkreiekevp57ewbldyasuteniwq2u2locytaorse2jngxz4j7dgiwgm7q",
+   "image_uri": "ipfs://bafybeidwhx472fn2dtk5gi6vwpl6muc6lz56l6izoupr6dpulccqizja44",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Painting",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000100010004000100000000000000000000000000000000",
+   "name": "Website Developer",
+   "details_uri": "ipfs://bafkreihif3pvybokguiyukob7xgjkybvtccbe75gbtg3yskkyrlgw42xaq",
+   "image_uri": "ipfs://bafybeigf7zeygrufntfrgyhh4uu5e6hxwlcknjhj4g6yhc5z3mvxz2cypu",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Website Developer",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000100010004000200000000000000000000000000000000",
+   "name": "Blockchain Developer",
+   "details_uri": "ipfs://bafkreihwaqgbz3ei4ozcj7em4zaflgnmfchzxleflzzfy2iyce4lrjso5m",
+   "image_uri": "ipfs://bafybeigf7zeygrufntfrgyhh4uu5e6hxwlcknjhj4g6yhc5z3mvxz2cypu",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Blockchain Developer",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000200010002000100000000000000000000000000000000",
+   "name": "US",
+   "details_uri": "ipfs://bafkreiepjrb4hspzaz32h3dvhw5okeneprxdzbl6cviyv4xxg6x2jwgpnq",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "US",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000200010002000200000000000000000000000000000000",
+   "name": "Canada",
+   "details_uri": "ipfs://bafkreid4bzufc2ledxqudih7usw6n3jfgu2pc7wpprahbmagwzx4oph7b4",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Canada",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000200010002000300000000000000000000000000000000",
+   "name": "Mexico",
+   "details_uri": "ipfs://bafkreidvf3qjavawkxkosvsepwgx5oei6yecbmp3kwgvf6elseoo5ilt2q",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Mexico",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000200010003000100000000000000000000000000000000",
+   "name": "Colombia",
+   "details_uri": "ipfs://bafkreia3rmjeihwdm2f4b4q6yocb66jhncx5bjk5a3hsbdruhidbuj2ceq",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Colombia",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000200010004000100000000000000000000000000000000",
+   "name": "UK",
+   "details_uri": "ipfs://bafkreihzpuihmk2d75kfgbjr2sriztgicszino4mhgfuql2zd2qvyibo7q",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "UK",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000300010001000100000000000000000000000000000000",
+   "name": "ZAO 101 Beginner",
+   "details_uri": "ipfs://bafkreid2zxyhr6v5uovq5bnwkulcjxqxwupmp7htuw2gmcbfyvwmdq3b6u",
+   "image_uri": "ipfs://bafybeiariisbxhwlirbizpedkejmu3empn7xopcgr5kc6bx64yzv6mzz6y",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO 101 Beginner",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010001000100000000000000000000000000000000",
+   "name": "WaveWarZ V1 Musician",
+   "details_uri": "ipfs://bafkreib3jfv7dopl72lbcfqzihx5qwvexgcnefnomhhqhia6vattihosxi",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "WaveWarZ V1 Musician",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010001000200000000000000000000000000000000",
+   "name": "WaveWarZ V1 Winner",
+   "details_uri": "ipfs://bafkreig5pnlaucmklgcxx3ocr22sx5cagzcm3rhwmwp5huo4gwegjwtata",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "WaveWarZ V1 Winner",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010001000300000000000000000000000000000000",
+   "name": "WaveWarZ V1 Judge",
+   "details_uri": "ipfs://bafkreicmoabnoa2r55vvdcewkutzvgxbod4xen4inqgvac546qs67c4coi",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "WaveWarZ V1 Judge",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010002000100000000000000000000000000000000",
+   "name": "Battle 1",
+   "details_uri": "ipfs://bafkreica2mhkr26cn3bp6ljsdt2n7iqy5kt6fwab7cgtd2jps7cjjq2mua",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Battle 1",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010002000200000000000000000000000000000000",
+   "name": "Battle 2",
+   "details_uri": "ipfs://bafkreieuy3e3p6f6t2v356kghdwibiebpdvhjbilnrogzslvwnnul6o7ui",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Battle 2",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010002000300000000000000000000000000000000",
+   "name": "Battle 3",
+   "details_uri": "ipfs://bafkreidfuv5feuwfud2j56kebsulj6a636ut32segtxnn3ga52whh5xgji",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Battle 3",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010002000400000000000000000000000000000000",
+   "name": "Battle 4",
+   "details_uri": "ipfs://bafkreidewgjidausgsr7hfanhbh3q2alh53htillmryqfrzz6alxoeml3m",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Battle 4",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010002000500000000000000000000000000000000",
+   "name": "Battle 5",
+   "details_uri": "ipfs://bafkreiavu3autcugl43nupckjhrkdn3ahctpuhvjj2jglorvo4h5yaqgsy",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Battle 5",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010003000100000000000000000000000000000000",
+   "name": "Artist Agreement",
+   "details_uri": "ipfs://bafkreien3fo5rx3wi6a6oj36qevianwqcthgjv4e6r2vqkwnprfd75mmza",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Artist Agreement",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010003000200000000000000000000000000000000",
+   "name": "Artist Agreement V2",
+   "details_uri": "ipfs://bafkreiangatzrym3sdrbblx3gncan5y3h7gmfl7okzfvz6mturlflsej2u",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Artist Agreement V2",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000600010001000100000000000000000000000000000000",
+   "name": "ZAO-PALOOZA Event Organizer",
+   "details_uri": "ipfs://bafkreihbw24rvfgiqz4mbcyghccapzx2vyphaq6jtxgthfr3dipugn3iam",
+   "image_uri": "ipfs://bafybeidg3z6zn7w35nmpe3ea5ykbu3ax3l6oplthqzc6t6rgesez3enmhe",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO-PALOOZA Event Organizer",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000600010001000200000000000000000000000000000000",
+   "name": "ZAO-PALOOZA Performer",
+   "details_uri": "ipfs://bafkreidmucbtyxa5ntnlaax7x6neuhcuouciwccquitaj3dkedri3zmcbi",
+   "image_uri": "ipfs://bafybeidg3z6zn7w35nmpe3ea5ykbu3ax3l6oplthqzc6t6rgesez3enmhe",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO-PALOOZA Performer",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000600010001000300000000000000000000000000000000",
+   "name": "ZAO-PALOOZA Designer",
+   "details_uri": "ipfs://bafkreift4zvxqjjtajw54xncegs5d54yx5q7frfegn7uahynf4g4apvkki",
+   "image_uri": "ipfs://bafybeidg3z6zn7w35nmpe3ea5ykbu3ax3l6oplthqzc6t6rgesez3enmhe",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO-PALOOZA Designer",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000600010001000400000000000000000000000000000000",
+   "name": "ZAO-PALOOZA Sponsorship",
+   "details_uri": "ipfs://bafkreibh27kddbzb4spqhxoa3t4rcyabxukknmoitqtkmn3f5xmhtdhydy",
+   "image_uri": "ipfs://bafybeidg3z6zn7w35nmpe3ea5ykbu3ax3l6oplthqzc6t6rgesez3enmhe",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO-PALOOZA Sponsorship",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000600010001000500000000000000000000000000000000",
+   "name": "ZAO-PALOOZA Promoter",
+   "details_uri": "ipfs://bafkreicjedj3deuxwty5n47brweyfmecbhvdyk3j6ttatgghrdt6ybkqla",
+   "image_uri": "ipfs://bafybeidg3z6zn7w35nmpe3ea5ykbu3ax3l6oplthqzc6t6rgesez3enmhe",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO-PALOOZA Promoter",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000600010001000600000000000000000000000000000000",
+   "name": "ZAO-PALOOZA DJ SUBMISSION",
+   "details_uri": "ipfs://bafkreif4uzzhgsb22f2bu3nkcgxf55jr3sn3ajdhsdtsd4opzrnpff6lgi",
+   "image_uri": "ipfs://bafybeidg3z6zn7w35nmpe3ea5ykbu3ax3l6oplthqzc6t6rgesez3enmhe",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO-PALOOZA DJ SUBMISSION",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000600010002000100000000000000000000000000000000",
+   "name": "ZAO-CHELLA Event Organizer",
+   "details_uri": "ipfs://bafkreiengeg455y7h3gz6kyojk7m4i4zyck2he4gtpz5yalte3x7lqqz2q",
+   "image_uri": "ipfs://bafybeigxjfhor2a4z6bsfcjhtu64i5jgjh64wgvtawawlqn2jill5mhb6u",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO-CHELLA Event Organizer",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000600010002000200000000000000000000000000000000",
+   "name": "ZAO-CHELLA Musical Perfomer",
+   "details_uri": "ipfs://bafkreiawar3v5escro7lxw7d6bsb4uqyb7zujunmboiof4aqnr3met33a4",
+   "image_uri": "ipfs://bafybeigxjfhor2a4z6bsfcjhtu64i5jgjh64wgvtawawlqn2jill5mhb6u",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO-CHELLA Musical Perfomer",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000600010002000300000000000000000000000000000000",
+   "name": "ZAO-CHELLA Visual Artist",
+   "details_uri": "ipfs://bafkreiguzgoa3ik4z6sijy7snq2ymlvcyyk3xeb5qsqdseptyckd3jb3gy",
+   "image_uri": "ipfs://bafybeibhwz2u5x2zxhwd4mflylveaeb3crui6onodv6wofct7jnwmpv26a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO-CHELLA Visual Artist",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000600010002000400000000000000000000000000000000",
+   "name": "ZAO-CHELLA Designer",
+   "details_uri": "ipfs://bafkreibglf2taaivpys3nog2z5ersnks6g73xjpxwn2gkrh4fyua6zsy7i",
+   "image_uri": "ipfs://bafybeigxjfhor2a4z6bsfcjhtu64i5jgjh64wgvtawawlqn2jill5mhb6u",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO-CHELLA Designer",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000600010002000500000000000000000000000000000000",
+   "name": "ZAO-CHELLA Sponsorships",
+   "details_uri": "ipfs://bafkreiglhs2nvbmz6f6vwth7nlasyakurthgornrc2zfarmpbijq6gqa2u",
+   "image_uri": "ipfs://bafybeigxjfhor2a4z6bsfcjhtu64i5jgjh64wgvtawawlqn2jill5mhb6u",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO-CHELLA Sponsorships",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000600010002000600000000000000000000000000000000",
+   "name": "ZAO-CHELLA Promotion",
+   "details_uri": "ipfs://bafkreiahpbwm2ftm3pfkh33k2cqsxac55qk6bohb2ptxefypk5qkjjji4m",
+   "image_uri": "ipfs://bafybeigxjfhor2a4z6bsfcjhtu64i5jgjh64wgvtawawlqn2jill5mhb6u",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO-CHELLA Promotion",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000600010002000700000000000000000000000000000000",
+   "name": "ZAO-CHELLA Contributor",
+   "details_uri": "ipfs://bafkreibroqnru2qgsrowhml6evgwoyworpuvgoao3jhcekvjz2hubupoia",
+   "image_uri": "ipfs://bafybeigxjfhor2a4z6bsfcjhtu64i5jgjh64wgvtawawlqn2jill5mhb6u",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO-CHELLA Contributor",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000600010002000800000000000000000000000000000000",
+   "name": "ZAO-CHELLA COMMUNITY VENDORS",
+   "details_uri": "ipfs://bafkreiana6ftiikzsvvf3kfhjk3wiqftkbl2rmupaqxanv7vo3jpduxacy",
+   "image_uri": "ipfs://bafybeigxjfhor2a4z6bsfcjhtu64i5jgjh64wgvtawawlqn2jill5mhb6u",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO-CHELLA COMMUNITY VENDORS",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000700010001000100000000000000000000000000000000",
+   "name": "ZAO Community Newsletter Writer",
+   "details_uri": "ipfs://bafkreicc6wtirp36ubpe5e2p4m7ix4ctzgpfkwvahaqhcoqxenbpmd2sjm",
+   "image_uri": "ipfs://bafybeiba5s3zxjn45zt2aswhhrwwqetzdck4vi6cdxirmrekscpwrbwfwe",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO Community Newsletter Writer",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000800010001000100000000000000000000000000000000",
+   "name": "ZAO CARDS VOL 1. MUSICIAN",
+   "details_uri": "ipfs://bafkreicrolb4hn6be3nygvhmzpfdvrzstnmp3fxnelbw3u4tw6ixvrl6rq",
+   "image_uri": "ipfs://bafybeiac3stgiauigvdxur62wj2y7bpnnngjeeqhyxzwamr2ebcwshtsuy",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO CARDS VOL 1. MUSICIAN",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000800010001000200000000000000000000000000000000",
+   "name": "ZAO CARDS VOL 1. VISUAL ARTISTS",
+   "details_uri": "ipfs://bafkreifqvrtrym5mac7teot2oz4fcodyganhuqhocnfl6mt5q3kwb4ev6e",
+   "image_uri": "ipfs://bafybeiac3stgiauigvdxur62wj2y7bpnnngjeeqhyxzwamr2ebcwshtsuy",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO CARDS VOL 1. VISUAL ARTISTS",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000800010001000300000000000000000000000000000000",
+   "name": "ZAO CARDS VOL 1. ANIMATOR",
+   "details_uri": "ipfs://bafkreif5z5kcdp5zadk3ir3oplwq7vesuqnd3rjd27jqsfb4anog3tp6w4",
+   "image_uri": "ipfs://bafybeiac3stgiauigvdxur62wj2y7bpnnngjeeqhyxzwamr2ebcwshtsuy",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "ZAO CARDS VOL 1. ANIMATOR",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000900010001000100000000000000000000000000000000",
+   "name": "$Loanz Student",
+   "details_uri": "ipfs://bafkreihzhjhmfm34nabcpy6ijrido5oi2usprllgboik7ezs2lp2l5orpu",
+   "image_uri": "ipfs://bafkreiby7ja6p5ox4jfgcsuvlqsf2gxcjr2pp6zkzyhhvflfnn4nhl3dla",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "$Loanz Student",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000200010002000100010000000000000000000000000000",
+   "name": "Massachusetts",
+   "details_uri": "ipfs://bafkreih7wwmgt3oiohaz4y26l3f6it2gvw3oqp5iegucgiibknoqfjrxwu",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Massachusetts",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000200010002000100020000000000000000000000000000",
+   "name": "New York",
+   "details_uri": "ipfs://bafkreibfptx3isvh3usrqtsghidp2kj73dif3d7dmpbe2knykgf7zd5r4y",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "New York",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000200010002000100030000000000000000000000000000",
+   "name": "California",
+   "details_uri": "ipfs://bafkreiaihwqccqtzkf7yvwkmmazeblgrwq22j5z72hoz4taxrc3ludqzxu",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "California",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000200010002000100040000000000000000000000000000",
+   "name": "Florida",
+   "details_uri": "ipfs://bafkreic5ojehy3hnmmtbaju6bngbsft2inppzgf24zqqy3ttplme657xgu",
+   "image_uri": "ipfs://bafybeifgzotsttbm5ke3siz7cyuj4pnyt2i2p4dwbxqetmhkwzepdwss5a",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Florida",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": false,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010002000100010000000000000000000000000000",
+   "name": "Rocky2Grimey",
+   "details_uri": "ipfs://bafkreihjpkhswjj6ugzhw2tg5bdjau4s2zycykmvart2liqosu2hh4qbb4",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Rocky2Grimey",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010002000100020000000000000000000000000000",
+   "name": "PR0F!T",
+   "details_uri": "ipfs://bafkreiesqb5jyts2wpg276jl3v5egcr7f7rprvybttme6g3tdkciymqxfa",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "PR0F!T",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010002000200010000000000000000000000000000",
+   "name": "Chill Sample Hub",
+   "details_uri": "ipfs://bafkreiguriscutvz2prh4nufvjhprejcoilfa33yo74rx5mlpxpy5scdj4",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Chill Sample Hub",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010002000200020000000000000000000000000000",
+   "name": "New Hat",
+   "details_uri": "ipfs://bafkreiex2q3px6dxzfr43juz4tiaqgbrn34wpiewcv73yujpm24jtzkghm",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "New Hat",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010002000300010000000000000000000000000000",
+   "name": "Ayo Timi",
+   "details_uri": "ipfs://bafkreib5gqygne4si4ixowecvrjn5ufjjwztzyz22yytpozfyi3jmttfaa",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Ayo Timi",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010002000300020000000000000000000000000000",
+   "name": "JED XO",
+   "details_uri": "ipfs://bafkreihwxmrksgav5437wurre47ipe4w3sy6t5nutp5hid34lcjdif7ztq",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "JED XO",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010002000400010000000000000000000000000000",
+   "name": "JANGO UU 1",
+   "details_uri": "ipfs://bafkreia7wyqanr3qrvq2tsa7ygfznpchltjkl27rnfj2vbktskq65wsw7u",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "JANGO UU 1",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010002000400020000000000000000000000000000",
+   "name": "JANGO UU 2",
+   "details_uri": "ipfs://bafkreih272ehr7dor6boeq5idappaiz744p7coeatlh4lql7yb6sk34d7e",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "JANGO UU 2",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010002000500010000000000000000000000000000",
+   "name": "Chief",
+   "details_uri": "ipfs://bafkreiarffzkzj3ccxoft6jjmtmumngoszincutfqkvr5cb3jl33axh5fm",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Chief",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000500010002000500020000000000000000000000000000",
+   "name": "Cannon Jones",
+   "details_uri": "ipfs://bafkreihenfdoela2r45kuvinm6wjaoij5o46xujawwbbah7wj7lmz2w4su",
+   "image_uri": "ipfs://bafkreiainxcqzmhn7zkpbjmodtt7t5cotfn76qvux6fkfetcqonqu7nshi",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Cannon Jones",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000600010002000100010000000000000000000000000000",
+   "name": "Musician Ambassador",
+   "details_uri": "ipfs://bafkreihxqxemj4bu6ipbgvebvqjc2hkgs6xmcl5qrmfabwferiney5gepq",
+   "image_uri": "ipfs://bafybeigxjfhor2a4z6bsfcjhtu64i5jgjh64wgvtawawlqn2jill5mhb6u",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Musician Ambassador",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  },
+  {
+   "id": "0xe200010001000600010002000100020000000000000000000000000000",
+   "name": "Visual Artist Ambassador",
+   "details_uri": "ipfs://bafkreieoc5de3f62zlemyizvknehuyt6n6sgezbpz73cmpbuplht3mdawq",
+   "image_uri": "ipfs://bafybeigxjfhor2a4z6bsfcjhtu64i5jgjh64wgvtawawlqn2jill5mhb6u",
+   "details": {
+    "type": "1.0",
+    "data": {
+     "name": "Visual Artist Ambassador",
+     "description": "",
+     "responsibilities": [],
+     "authorities": [],
+     "eligibility": {
+      "manual": true,
+      "criteria": []
+     },
+     "toggle": {
+      "manual": true,
+      "criteria": []
+     }
+    }
+   }
+  }
+ ]
+}
