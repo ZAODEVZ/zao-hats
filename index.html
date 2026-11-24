@@ -45,7 +45,7 @@ input,textarea{width:100%;background:var(--bg);color:var(--text);border:1px soli
   </section>
 </main>
 <script type="module">
-import { createPublicClient, createWalletClient, custom, http, parseAbi, isAddress, encodeAbiParameters } from 'https://esm.sh/viem@2.21.55';
+import { createPublicClient, createWalletClient, custom, http, parseAbi, isAddress, encodeAbiParameters, encodePacked } from 'https://esm.sh/viem@2.21.55';
 import { optimism } from 'https://esm.sh/viem@2.21.55/chains';
 
 const HATS = '0x3bc1A0Ad72417f2d411118085256fC53CBdDd137';
@@ -55,6 +55,12 @@ const TOP = 226;
 const FACTORY = '0x0a3f85fa597B6a967271286aA0724811acDF5CD9';
 const CLAIMS_IMPL = '0xBf931B514DECA60Fd386dEC2DCBd42650c7417d9';
 const SALT = 1n;
+// Open eligibility: Hats' ERC20 Eligibility module with a minimum of 0 OP, so every wallet passes.
+// MultiClaimsHatter only lets a wallet claim when the hat's eligibility module explicitly says yes;
+// the empty placeholder (NO_MODULE) says no to everyone.
+const ERC20_ELIG_IMPL = '0xbA5b218e6685D0607139c06f81442681a32a0EC3';
+const OPEN_ARGS = encodePacked(['address', 'uint256'], ['0x4200000000000000000000000000000000000042', 0n]);
+const eligAbi = parseAbi(['function getWearerStatus(address _wearer,uint256 _hatId) view returns (bool eligible,bool standing)']);
 const factoryAbi = parseAbi([
   'function createHatsModule(address _implementation,uint256 _hatId,bytes _otherImmutableArgs,bytes _initData,uint256 _saltNonce) returns (address)',
   'function getHatsModuleAddress(address _implementation,uint256 _hatId,bytes _otherImmutableArgs,uint256 _saltNonce) view returns (address)',
@@ -75,6 +81,7 @@ const abi = parseAbi([
   'function changeHatDetails(uint256 _hatId,string _newDetails)',
   'function changeHatImageURI(uint256 _hatId,string _newImageURI)',
   'function changeHatMaxSupply(uint256 _hatId,uint32 _newMaxSupply)',
+  'function changeHatEligibility(uint256 _hatId,address _newEligibility)',
   'function batchCreateHats(uint256[] _admins,string[] _details,uint32[] _maxSupplies,address[] _eligibilityModules,address[] _toggleModules,bool[] _mutables,string[] _imageURIs) returns (bool)',
 ]);
 const pub = createPublicClient({ chain: optimism, transport: http('https://mainnet.optimism.io'), batch: { multicall: true } });
@@ -181,7 +188,7 @@ async function select(id) {
   $('projb').onclick = () => {
     const n = $('pName').value.trim(); if (!n) return log('Give the project a name first.', 'bad');
     const mgr = childId(id, h.last + 1); const im = $('pImg').value.trim();
-    send('batchCreateHats', [[id, mgr], [n + ' Manager', n], [5, Number($('pMax').value || 1)], [NO_MODULE, NO_MODULE], [NO_MODULE, NO_MODULE], [true, true], [im, im]], `Made ${n} Manager and ${n} under ${p}`);
+    openAddr(childId(mgr, 1)).then((open) => send('batchCreateHats', [[id, mgr], [n + ' Manager', n], [5, Number($('pMax').value || 1)], [NO_MODULE, open], [NO_MODULE, NO_MODULE], [true, true], [im, im]], `Made ${n} Manager and ${n} under ${p}`));
   };
   claimSetup(id, p);
   $('nameb').onclick = () => send('changeHatDetails', [id, $('eName').value.trim()], `Renamed ${p}`);
@@ -199,12 +206,21 @@ async function send(fn, args, done, target = HATS, abiX = abi) {
     await pub.waitForTransactionReceipt({ hash });
     log(done + '. Done.', 'ok');
     if ($('tree')) { await loadTree(); if (selected) select(selected); }
-  } catch (e) { log('Stopped: ' + (e.shortMessage || e.message), 'bad'); }
+    return true;
+  } catch (e) { log('Stopped: ' + (e.shortMessage || e.message), 'bad'); return false; }
 }
 
 // Free claiming: a claims module made from Hats' own contract wears this hat's parent (its admin)
 const parentOf = (id) => { const parts = pretty(id); return parts.length > 1 ? toId(parts.slice(0, -1)) : null; };
 const claimsAddr = (parent) => pub.readContract({ address: FACTORY, abi: factoryAbi, functionName: 'getHatsModuleAddress', args: [CLAIMS_IMPL, parent, '0x', SALT] });
+const openAddr = (id) => pub.readContract({ address: FACTORY, abi: factoryAbi, functionName: 'getHatsModuleAddress', args: [ERC20_ELIG_IMPL, id, OPEN_ARGS, SALT] });
+const isOpen = (elig, id) => pub.readContract({ address: elig, abi: eligAbi, functionName: 'getWearerStatus', args: ['0x000000000000000000000000000000000000dEaD', id] }).then(([e, s]) => e && s).catch(() => false);
+// One button: make the open module if it is not there yet, then point the hat at it.
+async function openUp(id, p) {
+  const mod = await openAddr(id);
+  if (((await pub.getCode({ address: mod })) || '0x').length <= 2 && !(await send('createHatsModule', [ERC20_ELIG_IMPL, id, OPEN_ARGS, '0x', SALT], `Open module made for ${p}`, FACTORY, factoryAbi))) return;
+  await send('changeHatEligibility', [id, mod], `${p} is open to every wallet`);
+}
 const claimLink = (id, hatter) => location.origin + location.pathname + '?claim=0x' + id.toString(16).padStart(64, '0') + '&hatter=' + hatter;
 
 async function claimSetup(id, p) {
@@ -214,17 +230,22 @@ async function claimSetup(id, p) {
   const deployed = ((await pub.getCode({ address: mod })) || '0x').length > 2;
   const wearsAdmin = deployed && await pub.readContract({ address: HATS, abi, functionName: 'isWearerOfHat', args: [mod, parent] });
   const claimable = deployed && await pub.readContract({ address: mod, abi: claimsAbi, functionName: 'isClaimableBy', args: [id] }).catch(() => false);
+  const v = await pub.readContract({ address: HATS, abi, functionName: 'viewHat', args: [id] });
+  const open = await isOpen(v[3], id);
   box.innerHTML = `<hr><h2>Free to claim</h2>
     <p style="color:var(--muted);margin:0">Anyone can claim this hat from their own wallet, gas on them. Uses Hats' own claims contract. Two signatures from an admin, once.</p>
     <div class="mono" style="margin-top:6px">claims contract ${mod}</div>
     <p>${deployed ? '<span class="ok">1. Claims contract is set up.</span>' : '1. Claims contract not set up yet.'}<br>
     ${wearsAdmin ? `<span class="ok">2. It wears ${pp}, so it can hand out ${p}.</span>` : `2. It still needs to wear ${pp} (the hat above this one).`}<br>
-    ${claimable ? '<span class="ok">3. Claiming is on.</span>' : '3. Claiming is off.'}</p>
+    ${claimable ? '<span class="ok">3. Claiming is on.</span>' : '3. Claiming is off.'}<br>
+    ${open ? '<span class="ok">4. Every wallet is allowed to wear it.</span>' : '4. No wallet is allowed to wear it yet, so claims fail. Open it to every wallet (one or two signatures).'}</p>
     <div class="row">${deployed ? (claimable ? '' : '<button class="ghost" id="clOn">Turn claiming on</button>') : '<button id="clDeploy">1. Set up claims contract</button>'}
-    ${deployed && !wearsAdmin ? `<button id="clGive">2. Give it ${pp}</button>` : ''}</div>
-    ${deployed && wearsAdmin && claimable ? `<label>Claim link to share</label><input readonly value="${esc(claimLink(id, mod))}" onclick="this.select()">` : ''}`;
+    ${deployed && !wearsAdmin ? `<button id="clGive">2. Give it ${pp}</button>` : ''}
+    ${open ? '' : '<button id="clOpen">4. Open to every wallet</button>'}</div>
+    ${deployed && wearsAdmin && claimable && open ? `<label>Claim link to share</label><input readonly value="${esc(claimLink(id, mod))}" onclick="this.select()">` : ''}`;
   const dep = $('clDeploy'); if (dep) dep.onclick = () => send('createHatsModule', [CLAIMS_IMPL, parent, '0x', encodeAbiParameters([{ type: 'uint256[]' }, { type: 'uint8[]' }], [[id], [1]]), SALT], `Claims contract set up for ${p}`, FACTORY, factoryAbi);
   const give = $('clGive'); if (give) give.onclick = () => send('mintHat', [parent, mod], `Claims contract now wears ${pp}`);
+  const op = $('clOpen'); if (op) op.onclick = () => openUp(id, p);
   const on = $('clOn'); if (on) on.onclick = () => send('setHatClaimability', [id, 1], `Claiming on for ${p}`, mod, claimsAbi);
 }
 
@@ -242,7 +263,11 @@ async function claimPage(hatHex, hatter) {
     if (!wallet) await $('connect').onclick();
     if (!account) return;
     const ok = await pub.readContract({ address: hatter, abi: claimsAbi, functionName: 'accountCanClaim', args: [account, id] }).catch(() => false);
-    if (!ok) return log('This wallet cannot claim it (already wearing it, or claiming is off).', 'bad');
+    if (!ok) {
+      if (await pub.readContract({ address: HATS, abi, functionName: 'isWearerOfHat', args: [account, id] })) return log('This wallet already wears it.', 'ok');
+      if (!(await isOpen(v[3], id))) return log('This hat is not open to claims yet. An admin opens it on the hat page (step 4).', 'bad');
+      return log('This wallet cannot claim it (claiming is off, or it is full).', 'bad');
+    }
     send('claimHat', [id], 'Claimed ' + name, hatter, claimsAbi);
   };
 }
