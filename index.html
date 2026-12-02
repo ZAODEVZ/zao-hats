@@ -45,8 +45,9 @@ input,textarea{width:100%;background:var(--bg);color:var(--text);border:1px soli
   </section>
 </main>
 <script type="module">
-import { createPublicClient, createWalletClient, custom, http, parseAbi, isAddress, encodeAbiParameters, encodePacked } from 'https://esm.sh/viem@2.21.55';
+import { createPublicClient, createWalletClient, custom, http, parseAbi, isAddress, encodeAbiParameters, encodePacked, formatEther } from 'https://esm.sh/viem@2.21.55';
 import { optimism } from 'https://esm.sh/viem@2.21.55/chains';
+import { publicActionsL2 } from 'https://esm.sh/viem@2.21.55/op-stack';
 
 const HATS = '0x3bc1A0Ad72417f2d411118085256fC53CBdDd137';
 const NO_MODULE = '0x0000000000000000000000000000000000004A75';
@@ -84,8 +85,9 @@ const abi = parseAbi([
   'function changeHatEligibility(uint256 _hatId,address _newEligibility)',
   'function batchCreateHats(uint256[] _admins,string[] _details,uint32[] _maxSupplies,address[] _eligibilityModules,address[] _toggleModules,bool[] _mutables,string[] _imageURIs) returns (bool)',
 ]);
-const pub = createPublicClient({ chain: optimism, transport: http('https://mainnet.optimism.io'), batch: { multicall: true } });
+const pub = createPublicClient({ chain: optimism, transport: http('https://mainnet.optimism.io'), batch: { multicall: true } }).extend(publicActionsL2());
 let wallet = null, account = null, selected = null;
+let onAccount = () => { if (selected) select(selected); }; // the claim page swaps this for its own check
 const hats = new Map();
 const $ = (id) => document.getElementById(id);
 const log = (m, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = new Date().toLocaleTimeString() + '  ' + m; $('log').prepend(d); };
@@ -249,6 +251,21 @@ async function claimSetup(id, p) {
   const on = $('clOn'); if (on) on.onclick = () => send('setHatClaimability', [id, 1], `Claiming on for ${p}`, mod, claimsAbi);
 }
 
+// Gas: Optimism charges L2 execution plus an L1 data fee; estimateTotalFee returns both, in wei.
+const DUMMY = '0x000000000000000000000000000000000000dEaD';
+const ETH_USD = '0x13e3Ee699D1909E989722E753853AE30b17e08c5'; // Chainlink ETH / USD on Optimism, 8 decimals
+const feedAbi = parseAbi(['function latestRoundData() view returns (uint80,int256,uint256,uint256,uint80)']);
+const HEADROOM = 3n; // fees move between the estimate and the click, so ask for three times the estimate
+const FLOOR = 5000000000000n; // 0.000005 ETH: wallets reserve the max fee, not the expected one, so very small balances still get refused
+const ethText = (wei) => { const n = Number(formatEther(wei)); return n === 0 ? '0 ETH' : n < 0.000001 ? 'under 0.000001 ETH' : n.toPrecision(2).replace(/\.?0+$/, '') + ' ETH'; };
+const usdText = (wei, usd) => { if (!usd) return ''; const v = Number(formatEther(wei)) * usd; return v < 0.01 ? ' (under one cent)' : ` (about $${v.toFixed(2)})`; };
+async function claimFee(hatter, id, from) {
+  try { return await pub.estimateTotalFee({ account: from, address: hatter, abi: claimsAbi, functionName: 'claimHat', args: [id] }); }
+  catch { // the estimate reverts when this wallet cannot claim; fall back to a generous flat guess
+    try { return 300000n * (await pub.getGasPrice()) * 2n; } catch { return null; }
+  }
+}
+
 // Claim page: ?claim=<hat id>&hatter=<claims contract>
 async function claimPage(hatHex, hatter) {
   const id = BigInt(hatHex); const v = await pub.readContract({ address: HATS, abi, functionName: 'viewHat', args: [id] });
@@ -256,30 +273,76 @@ async function claimPage(hatHex, hatter) {
   document.querySelector('main').innerHTML = `<section class="card" style="grid-column:1/-1;max-width:520px;margin:0 auto;text-align:center">
     ${v[5] ? `<img src="${esc(img(v[5]))}" alt="" style="width:160px;height:160px;border-radius:16px;object-fit:cover">` : ''}
     <h2 style="font-size:22px;margin-top:12px">${esc(name)}</h2>
-    <p style="color:var(--muted)">A free ZAO hat on Optimism. ${v[2]} of ${v[1]} claimed. You pay a few cents of gas.</p>
-    <div class="row" style="justify-content:center"><button id="claimNow">Claim it</button></div>
+    <p style="color:var(--muted)">A free ZAO hat on Optimism. ${v[2]} of ${v[1]} claimed. The hat is free; you pay the network fee (gas) from your own wallet.</p>
+    <p id="gasLine" class="mono">Estimating the gas...</p>
+    <div id="claimStatus" style="text-align:left"></div>
+    <div class="row" style="justify-content:center"><button id="claimNow">Connect wallet</button><button class="ghost" id="recheck" hidden>Check again</button></div>
     <div id="log" style="margin-top:12px"></div></section>`;
-  $('claimNow').onclick = async () => {
-    if (!wallet) await $('connect').onclick();
-    if (!account) return;
-    const ok = await pub.readContract({ address: hatter, abi: claimsAbi, functionName: 'accountCanClaim', args: [account, id] }).catch(() => false);
-    if (!ok) {
-      if (await pub.readContract({ address: HATS, abi, functionName: 'isWearerOfHat', args: [account, id] })) return log('This wallet already wears it.', 'ok');
-      if (!(await isOpen(v[3], id))) return log('This hat is not open to claims yet. An admin opens it on the hat page (step 4).', 'bad');
-      return log('This wallet cannot claim it (claiming is off, or it is full).', 'bad');
+  let usd = null, fee = null, ready = false;
+  pub.readContract({ address: ETH_USD, abi: feedAbi, functionName: 'latestRoundData' }).then((r) => { usd = Number(r[1]) / 1e8; showFee(); }).catch(() => {});
+  const showFee = () => { if (fee) $('gasLine').textContent = `Estimated gas to claim: ${ethText(fee)}${usdText(fee, usd)} on Optimism.`; };
+  const status = (html) => { $('claimStatus').innerHTML = html ? `<p>${html}</p>` : ''; };
+  const btn = $('claimNow');
+  claimFee(hatter, id, DUMMY).then((f) => { if (fee === null) { fee = f; if (f) showFee(); else $('gasLine').textContent = 'Could not estimate the gas right now. It is usually well under one cent on Optimism.'; } });
+
+  // Everything that must be true before the claim button turns on. Reads only.
+  async function check() {
+    ready = false; btn.disabled = true; $('recheck').hidden = true;
+    if (!account) { btn.textContent = 'Connect wallet'; btn.disabled = false; return; }
+    btn.textContent = 'Claim it'; status('Checking your wallet on Optimism...');
+    try {
+      if (await pub.readContract({ address: HATS, abi, functionName: 'isWearerOfHat', args: [account, id] })) return status('<span class="ok">This wallet already wears this hat. Nothing to do.</span>');
+      const can = await pub.readContract({ address: hatter, abi: claimsAbi, functionName: 'accountCanClaim', args: [account, id] }).catch(() => false);
+      if (!can) {
+        if (!(await isOpen(v[3], id))) return status('<span class="bad">This hat is not open to claims yet. Ask a ZAO admin to open it, then try again.</span>');
+        return status('<span class="bad">This wallet cannot claim this hat right now. Claiming may be off, or every spot is taken.</span>');
+      }
+      const [bal, f] = await Promise.all([pub.getBalance({ address: account }), claimFee(hatter, id, account)]);
+      if (f) { fee = f; showFee(); }
+      const need = (fee || 0n) * HEADROOM > FLOOR ? fee * HEADROOM : FLOOR;
+      if (bal === 0n || bal < need) {
+        $('recheck').hidden = false;
+        return status(`<span class="bad">${bal === 0n ? 'This wallet has no ETH on Optimism' : `This wallet has ${ethText(bal)} on Optimism, which is not enough`}, so it cannot pay the gas to claim.</span><br>
+          To claim, keep at least ${ethText(need)}${usdText(need, usd)} in this wallet on Optimism (not Ethereum mainnet or Base).
+          Send a little ETH to this wallet on the Optimism network, from an exchange that supports Optimism withdrawals or with a bridge, then press Check again.`);
+      }
+      ready = true; btn.disabled = false;
+      status(`<span class="ok">Ready. You have ${ethText(bal)} on Optimism, enough for the gas.</span>`);
+    } catch (e) {
+      $('recheck').hidden = false;
+      status('<span class="bad">Could not check your wallet: ' + esc(e.shortMessage || e.message) + '. Press Check again.</span>');
     }
-    send('claimHat', [id], 'Claimed ' + name, hatter, claimsAbi);
+  }
+  onAccount = check;
+  $('recheck').onclick = check;
+  btn.onclick = async () => {
+    if (!account) { await connect(); return; }
+    if (!ready) return check();
+    btn.disabled = true;
+    const ok = await send('claimHat', [id], 'Claimed ' + name, hatter, claimsAbi);
+    if (!ok) btn.disabled = false; else check();
   };
 }
 
-$('connect').onclick = async () => {
+async function connect() {
   if (!window.ethereum) return log('No wallet found in this browser. Open this page in MetaMask or Rabby.', 'bad');
-  wallet = createWalletClient({ chain: optimism, transport: custom(window.ethereum) });
-  [account] = await wallet.requestAddresses();
+  try {
+    wallet = createWalletClient({ chain: optimism, transport: custom(window.ethereum) });
+    [account] = await wallet.requestAddresses();
+  } catch (e) { wallet = null; account = null; return log('Wallet not connected: ' + (e.shortMessage || e.message), 'bad'); }
   try { await wallet.switchChain({ id: optimism.id }); } catch { log('Switch your wallet to Optimism.', 'bad'); }
   $('who').textContent = account.slice(0, 6) + '...' + account.slice(-4); $('connect').textContent = 'Connected';
-  log('Wallet connected.', 'ok'); if (selected) select(selected);
-};
+  log('Wallet connected.', 'ok'); onAccount();
+}
+$('connect').onclick = connect;
+// A wallet that switches accounts mid-page gets re-checked, so a balance check never describes the wrong wallet.
+window.ethereum?.on?.('accountsChanged', (a) => {
+  if (!wallet) return;
+  account = a[0] || null;
+  $('who').textContent = account ? account.slice(0, 6) + '...' + account.slice(-4) : '';
+  if (!account) { wallet = null; $('connect').textContent = 'Connect wallet'; }
+  onAccount();
+});
 
 const q = new URLSearchParams(location.search);
 if (q.get('claim') && isAddress(q.get('hatter') || '')) claimPage(q.get('claim'), q.get('hatter')).catch((e) => log('Could not load this hat: ' + (e.shortMessage || e.message), 'bad'));
