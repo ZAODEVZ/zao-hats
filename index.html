@@ -250,7 +250,7 @@ async function select(id) {
         `create "${short(n)} Manager" at ${next} (5 wearers) and "${short(n)}" at ${next}.1 (up to ${m.n} wearers, open to every wallet)`))
       .catch((e) => log('Stopped: ' + (e.shortMessage || e.message), 'bad'));
   };
-  if (hasParent) claimSetup(id, p);
+  if (hasParent) claimSetup(id, p, off);
 
   // Edit: each Save stays off until its box differs from what is on-chain, so an untouched box can never be written.
   const editSync = () => {
@@ -369,7 +369,8 @@ async function openUp(id, p) {
 }
 const claimLink = (id, hatter) => location.origin + location.pathname + '?claim=0x' + id.toString(16).padStart(64, '0') + '&hatter=' + hatter;
 
-async function claimSetup(id, p) {
+// off: '' for a wallet that may write, or the same disabled attribute the six panel write buttons get.
+async function claimSetup(id, p, off = '') {
   const box = $('claimBox'); const parent = parentOf(id); if (!parent || !box) return;
   const pp = pretty(parent).join('.');
   const mod = await claimsAddr(parent);
@@ -385,9 +386,9 @@ async function claimSetup(id, p) {
     ${wearsAdmin ? `<span class="ok">2. It wears ${pp}, so it can hand out ${p}.</span>` : `2. It still needs to wear ${pp} (the hat above this one).`}<br>
     ${claimable ? '<span class="ok">3. Claiming is on.</span>' : '3. Claiming is off.'}<br>
     ${open ? '<span class="ok">4. Every wallet is allowed to wear it.</span>' : '4. No wallet is allowed to wear it yet, so claims fail. Open it to every wallet (one or two signatures).'}</p>
-    <div class="row">${deployed ? (claimable ? '' : '<button class="ghost" id="clOn">Turn claiming on</button>') : '<button id="clDeploy">1. Set up claims contract</button>'}
-    ${deployed && !wearsAdmin ? `<button id="clGive">2. Give it ${pp}</button>` : ''}
-    ${open ? '' : '<button id="clOpen">4. Open to every wallet</button>'}</div>
+    <div class="row">${deployed ? (claimable ? '' : `<button class="ghost" id="clOn"${off}>Turn claiming on</button>`) : `<button id="clDeploy"${off}>1. Set up claims contract</button>`}
+    ${deployed && !wearsAdmin ? `<button id="clGive"${off}>2. Give it ${pp}</button>` : ''}
+    ${open ? '' : `<button id="clOpen"${off}>4. Open to every wallet</button>`}</div>
     ${deployed && wearsAdmin && claimable && open ? `<label>Claim link to share</label><input readonly value="${esc(claimLink(id, mod))}" onclick="this.select()">` : ''}`;
   const dep = $('clDeploy'); if (dep) dep.onclick = () => send('createHatsModule', [CLAIMS_IMPL, parent, '0x', encodeAbiParameters([{ type: 'uint256[]' }, { type: 'uint8[]' }], [[id], [1]]), SALT], `Claims contract set up for ${p}`, FACTORY, factoryAbi, `deploy the claims contract ${mod} for ${p}`);
   const give = $('clGive'); if (give) give.onclick = () => send('mintHat', [parent, mod], `Claims contract now wears ${pp}`, HATS, abi, `give hat ${pp} to the claims contract ${mod}`);
