@@ -354,6 +354,13 @@ const parentOf = (id) => { const parts = pretty(id); return parts.length > 1 ? t
 const claimsAddr = (parent) => pub.readContract({ address: FACTORY, abi: factoryAbi, functionName: 'getHatsModuleAddress', args: [CLAIMS_IMPL, parent, '0x', SALT] });
 const openAddr = (id) => pub.readContract({ address: FACTORY, abi: factoryAbi, functionName: 'getHatsModuleAddress', args: [ERC20_ELIG_IMPL, id, OPEN_ARGS, SALT] });
 const isOpen = (elig, id) => pub.readContract({ address: elig, abi: eligAbi, functionName: 'getWearerStatus', args: ['0x000000000000000000000000000000000000dEaD', id] }).then(([e, s]) => e && s).catch(() => false);
+// Claim page version: a failed read throws (so the page says it could not check), never reads as "not open".
+// An eligibility address with no code is a real "not open", not a failed read, so it is answered from getCode first.
+const isOpenStrict = async (elig, id) => {
+  if (((await pub.getCode({ address: elig })) || '0x').length <= 2) return false;
+  const [e, s] = await pub.readContract({ address: elig, abi: eligAbi, functionName: 'getWearerStatus', args: ['0x000000000000000000000000000000000000dEaD', id] });
+  return e && s;
+};
 // One button: make the open module if it is not there yet, then point the hat at it.
 async function openUp(id, p) {
   const mod = await openAddr(id);
@@ -434,7 +441,7 @@ async function claimPage(hatHex, hatter) {
       const can = await pub.readContract({ address: hatter, abi: claimsAbi, functionName: 'accountCanClaim', args: [account, id] });
       if (!can) {
         $('recheck').hidden = false; // an admin can open the hat or free a spot, so the wallet is never stuck here
-        if (!(await isOpen(v[3], id))) return status('<span class="bad">This hat is not open to claims yet. Ask a ZAO admin to open it, then press Check again.</span>');
+        if (!(await isOpenStrict(v[3], id))) return status('<span class="bad">This hat is not open to claims yet. Ask a ZAO admin to open it, then press Check again.</span>');
         return status('<span class="bad">This wallet cannot claim this hat right now. Claiming may be off, or every spot is taken.</span>');
       }
       const [bal, f] = await Promise.all([pub.getBalance({ address: account }), claimFee(hatter, id, account)]);
