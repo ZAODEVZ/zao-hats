@@ -27,6 +27,15 @@ input,textarea{width:100%;background:var(--bg);color:var(--text);border:1px soli
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.mono{font-family:Consolas,monospace;font-size:12px;word-break:break-all}
 #log{white-space:pre-wrap;font-family:Consolas,monospace;font-size:12px;color:var(--muted);max-height:160px;overflow:auto}
 .ok{color:var(--ok)}.bad{color:var(--bad)}h2{font-size:15px;margin:0 0 8px;color:var(--gold)}hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.banner{border-radius:8px;padding:8px 10px;margin:0 0 12px;border:1px solid var(--line);font-size:14px}
+.banner.ok{border-color:var(--ok)}.banner.bad{border-color:var(--bad)}
+.group{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+.group>h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+h4{font-size:14px;margin:12px 0 2px}
+.hint{font-size:13px;color:var(--muted);margin:4px 0 0}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-top:12px}
+summary{cursor:pointer;font-weight:600}
+#tx a{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -40,12 +49,13 @@ input,textarea{width:100%;background:var(--bg);color:var(--text);border:1px soli
     <div id="tree" class="tree">Loading the tree from Optimism...</div>
   </section>
   <section>
-    <div class="card" id="detail"><h2>Pick a hat</h2><p style="color:var(--muted)">Click any hat on the left to see it, make a hat under it, give it to someone, or change its name and image. Every change is signed by your own wallet. Nothing is stored here.</p></div>
+    <div class="card" id="detail"><h2>Pick a hat</h2><p style="color:var(--muted)">Click any hat on the left to see it, make a hat under it, give it to someone, or change its name and image. Every change is signed by your own wallet. Nothing is sent to a server; this browser only remembers hat names so the tree loads faster.</p></div>
+    <div class="card" id="txCard" style="margin-top:16px" hidden><h2>Last change</h2><div id="tx"></div></div>
     <div class="card" style="margin-top:16px"><h2>Activity</h2><div id="log">Ready.</div></div>
   </section>
 </main>
 <script type="module">
-import { createPublicClient, createWalletClient, custom, http, parseAbi, isAddress, encodeAbiParameters, encodePacked, encodeFunctionData, formatEther } from 'https://esm.sh/viem@2.21.55';
+import { createPublicClient, createWalletClient, custom, http, parseAbi, isAddress, getAddress, encodeAbiParameters, encodePacked, encodeFunctionData, formatEther } from 'https://esm.sh/viem@2.21.55';
 import { optimism } from 'https://esm.sh/viem@2.21.55/chains';
 import { publicActionsL2 } from 'https://esm.sh/viem@2.21.55/op-stack';
 
@@ -153,52 +163,179 @@ function render() {
   }
 }
 
+// Wearer limits are uint32 on-chain. Blocks empty, decimals, text, and anything below min or above the contract's limit.
+const MAX32 = 4294967295;
+function wearers(raw, min, supply = 0) {
+  const s = String(raw ?? '').trim();
+  if (!/^\d+$/.test(s)) return { err: 'Enter a whole number, like 100.' };
+  const n = Number(s);
+  if (n > MAX32) return { err: 'That is more than the contract allows (' + MAX32 + ').' };
+  if (n < min) return { err: supply >= min ? `It cannot be below ${supply}, the number of people wearing it now.` : 'It must be at least 1.' };
+  return { n };
+}
+const short = (s, n = 60) => (s.length > n ? s.slice(0, n) + '...' : s);
+
 async function select(id) {
   selected = id; render(); const h = hats.get(id); const p = pretty(id).join('.');
-  const admin = account ? await pub.readContract({ address: HATS, abi, functionName: 'isAdminOfHat', args: [account, id] }).catch(() => false) : null;
-  $('detail').innerHTML = `
+  // admin: true, false, or 'err' when the read failed (a failed read is not a "no")
+  const admin = account ? await pub.readContract({ address: HATS, abi, functionName: 'isAdminOfHat', args: [account, id] }).catch(() => 'err') : null;
+  const canTry = !!account && admin !== false;
+  const lockMsg = 'Connect an admin wallet to change this hat';
+  const off = canTry ? '' : ` disabled title="${lockMsg}"`;
+  const lockHint = canTry ? '' : `<p class="hint">${lockMsg}.</p>`;
+  const banner = !account ? '<div class="banner">Connect your wallet to change this hat.</div>'
+    : admin === true ? '<div class="banner ok"><span class="ok">Your wallet is an admin of this hat.</span></div>'
+    : admin === 'err' ? '<div class="banner bad"><span class="bad">Could not check admin rights.</span> Buttons stay on; each change is checked again before your wallet opens.</div>'
+    : '<div class="banner bad"><span class="bad">Your wallet is not an admin of this hat.</span> Changes are turned off.</div>';
+  const next = `${p}.${h.last + 1}`;
+  const hasParent = !!parentOf(id);
+  $('detail').innerHTML = `${banner}
     <h2>${esc(h.name)}</h2>
     <div class="mono">${p} &middot; ${h.active ? 'active' : 'off'} &middot; worn ${h.supply} of ${h.max} &middot; ${h.mutable ? 'editable' : 'locked'}</div>
     <div class="mono" style="margin-top:4px">${'0x' + id.toString(16).padStart(64, '0')}</div>
-    <p style="color:var(--muted)">${account ? (admin ? '<span class="ok">Your wallet is an admin of this hat.</span>' : '<span class="bad">Your wallet is not an admin of this hat, so changes will fail.</span>') : 'Connect your wallet to make changes.'}</p>
     <label>Does this address wear it?</label><div class="row" style="margin:0"><input id="chk" placeholder="0x..."><button class="ghost" id="chkb">Check</button></div>
-    <hr><h2>Give this hat to someone</h2>
-    <label>Their wallet address</label><input id="mintTo" placeholder="0x...">
-    <div class="row"><button id="mintb">Give hat</button></div>
-    <hr><h2>Make a hat under this one</h2>
-    <label>Name</label><input id="cName" placeholder="Zoostr">
-    <label>Image link (PNG or JPG)</label><input id="cImg" placeholder="https://...">
-    <label>How many people can wear it</label><input id="cMax" type="number" value="10000" min="1">
-    <div class="row"><button id="createb">Make hat ${p}.${h.last + 1}</button></div>
-    <hr><h2>Set up a project here (one signature)</h2>
-    <p style="color:var(--muted);margin:0">Makes a Manager hat under this hat, and a member hat under the Manager, in one transaction.</p>
-    <label>Project name</label><input id="pName" placeholder="Zoostr">
-    <label>Image link (PNG or JPG)</label><input id="pImg" placeholder="https://...">
-    <label>How many members</label><input id="pMax" type="number" value="10000" min="1">
-    <div class="row"><button id="projb">Make ${p}.${h.last + 1} Manager + ${p}.${h.last + 1}.1 member</button></div>
-    <div id="claimBox"></div>
-    <hr><h2>Change this hat</h2>
-    <label>New name</label><input id="eName" value="${esc(h.name)}">
-    <div class="row"><button class="ghost" id="nameb">Save name</button></div>
-    <label>New image link</label><input id="eImg" value="${esc(h.image)}">
-    <div class="row"><button class="ghost" id="imgb">Save image</button></div>
-    <label>New max wearers</label><input id="eMax" type="number" value="${h.max}" min="${h.supply}">
-    <div class="row"><button class="ghost" id="maxb">Save max</button></div>`;
+
+    <div class="group"><h3>Give and make</h3>${lockHint}
+      <h4>Give this hat</h4>
+      <label>Their wallet address</label><input id="mintTo" placeholder="0x...">
+      <p class="hint mono" id="mintPrev"></p>
+      <div class="row"><button id="mintb" disabled${canTry ? '' : ` title="${lockMsg}"`}>Give ${p} to this wallet</button></div>
+      <h4>Add a sub-hat</h4>
+      <label>Name</label><input id="cName" placeholder="Zoostr">
+      <label>Image link (PNG or JPG)</label><input id="cImg" placeholder="https://...">
+      <label>How many people can wear it</label><input id="cMax" inputmode="numeric" value="10000">
+      <div class="row"><button id="createb"${off}>Create hat ${next}</button></div>
+      <details><summary>New project (Manager + member)</summary>
+        <p class="hint">Makes a Manager hat under this hat, and a member hat under the Manager that every wallet may wear, in one transaction.</p>
+        <label>Project name</label><input id="pName" placeholder="Zoostr">
+        <label>Image link (PNG or JPG)</label><input id="pImg" placeholder="https://...">
+        <label>How many members</label><input id="pMax" inputmode="numeric" value="10000">
+        <div class="row"><button id="projb"${off}>Create ${next} Manager + ${next}.1 member</button></div>
+      </details>
+      ${hasParent ? '<details><summary>Claim link</summary><div id="claimBox">Checking the claims contract...</div></details>' : ''}
+    </div>
+
+    <div class="group"><h3>Edit this hat</h3>${lockHint}
+      <label>Details as stored on-chain</label><input id="eName" value="${esc(h.details)}">
+      <p class="hint">Most hats keep an ipfs:// link here that points to the name. Saving replaces it with exactly this text.</p>
+      <div class="row"><button class="ghost" id="nameb" disabled>Save name on-chain</button></div>
+      <label>Image link</label><input id="eImg" value="${esc(h.image)}">
+      <div class="row"><button class="ghost" id="imgb" disabled>Save image on-chain</button></div>
+      <label>Max wearers (now ${h.max}, worn by ${h.supply})</label><input id="eMax" inputmode="numeric" value="${h.max}">
+      <p class="hint bad" id="eMaxErr"></p>
+      <div class="row"><button class="ghost" id="maxb" disabled>Save max wearers</button></div>
+    </div>`;
   $('chkb').onclick = async () => { const a = $('chk').value.trim(); if (!isAddress(a)) return log('That is not a wallet address.', 'bad'); const w = await pub.readContract({ address: HATS, abi, functionName: 'isWearerOfHat', args: [a, id] }); log(`${a.slice(0, 8)}... ${w ? 'wears' : 'does not wear'} ${p}`, w ? 'ok' : ''); };
-  $('mintb').onclick = () => { const a = $('mintTo').value.trim(); if (!isAddress(a)) return log('That is not a wallet address.', 'bad'); send('mintHat', [id, a], `Gave ${p} to ${a.slice(0, 8)}...`); };
-  $('createb').onclick = () => { const n = $('cName').value.trim(); if (!n) return log('Give the hat a name first.', 'bad'); send('createHat', [id, n, Number($('cMax').value || 1), NO_MODULE, NO_MODULE, true, $('cImg').value.trim()], `Made "${n}" under ${p}`); };
+
+  // Give: show the checksummed address before anything is sent, and only turn the button on for a real address.
+  const mintSync = () => {
+    const a = $('mintTo').value.trim(); const ok = isAddress(a);
+    $('mintPrev').textContent = ok ? 'Will give to ' + getAddress(a) : a ? 'Not a wallet address yet.' : '';
+    $('mintb').disabled = !canTry || !ok;
+  };
+  $('mintTo').oninput = mintSync;
+  $('mintb').onclick = () => { const a = $('mintTo').value.trim(); if (!isAddress(a)) return log('That is not a wallet address.', 'bad'); const to = getAddress(a); send('mintHat', [id, to], `Gave ${p} to ${to}`, HATS, abi, `give hat ${p} to ${to}`); };
+
+  $('createb').onclick = () => {
+    const n = $('cName').value.trim(); if (!n) return log('Give the hat a name first.', 'bad');
+    const m = wearers($('cMax').value, 1); if (m.err) return log('How many people can wear it: ' + m.err, 'bad');
+    send('createHat', [id, n, m.n, NO_MODULE, NO_MODULE, true, $('cImg').value.trim()], `Made "${n}" under ${p}`, HATS, abi, `create hat ${next} named "${short(n)}" under ${p}, for up to ${m.n} wearers`);
+  };
   $('projb').onclick = () => {
     const n = $('pName').value.trim(); if (!n) return log('Give the project a name first.', 'bad');
+    const m = wearers($('pMax').value, 1); if (m.err) return log('How many members: ' + m.err, 'bad');
     const mgr = childId(id, h.last + 1); const im = $('pImg').value.trim();
-    openAddr(childId(mgr, 1)).then((open) => send('batchCreateHats', [[id, mgr], [n + ' Manager', n], [5, Number($('pMax').value || 1)], [NO_MODULE, open], [NO_MODULE, NO_MODULE], [true, true], [im, im]], `Made ${n} Manager and ${n} under ${p}`));
+    openAddr(childId(mgr, 1))
+      .then((open) => send('batchCreateHats', [[id, mgr], [n + ' Manager', n], [5, m.n], [NO_MODULE, open], [NO_MODULE, NO_MODULE], [true, true], [im, im]], `Made ${n} Manager and ${n} under ${p}`, HATS, abi,
+        `create "${short(n)} Manager" at ${next} (5 wearers) and "${short(n)}" at ${next}.1 (up to ${m.n} wearers, open to every wallet)`))
+      .catch((e) => log('Stopped: ' + (e.shortMessage || e.message), 'bad'));
   };
-  claimSetup(id, p);
-  $('nameb').onclick = () => send('changeHatDetails', [id, $('eName').value.trim()], `Renamed ${p}`);
-  $('imgb').onclick = () => send('changeHatImageURI', [id, $('eImg').value.trim()], `New image on ${p}`);
-  $('maxb').onclick = () => send('changeHatMaxSupply', [id, Number($('eMax').value)], `New max on ${p}`);
+  if (hasParent) claimSetup(id, p);
+
+  // Edit: each Save stays off until its box differs from what is on-chain, so an untouched box can never be written.
+  const editSync = () => {
+    const d = $('eName').value.trim(); $('nameb').disabled = !canTry || !d || d === h.details;
+    const i = $('eImg').value.trim(); $('imgb').disabled = !canTry || i === (h.image || '');
+    const raw = $('eMax').value; const m = wearers(raw, Math.max(1, h.supply), h.supply);
+    $('eMaxErr').textContent = raw.trim() === String(h.max) ? '' : m.err || '';
+    $('maxb').disabled = !canTry || !!m.err || m.n === h.max;
+  };
+  $('eName').oninput = $('eImg').oninput = $('eMax').oninput = editSync; editSync();
+  if (!canTry) for (const b of ['nameb', 'imgb', 'maxb']) $(b).title = lockMsg;
+  $('nameb').onclick = () => {
+    const d = $('eName').value.trim(); if (!d || d === h.details) return;
+    send('changeHatDetails', [id, d], `Renamed ${p}`, HATS, abi, `replace the details of ${p} with "${short(d)}"`);
+  };
+  $('imgb').onclick = () => {
+    const i = $('eImg').value.trim(); if (i === (h.image || '')) return;
+    send('changeHatImageURI', [id, i], `New image on ${p}`, HATS, abi, i ? `set the image of ${p} to ${short(i)}` : `remove the image from ${p}`);
+  };
+  $('maxb').onclick = () => {
+    const m = wearers($('eMax').value, Math.max(1, h.supply), h.supply); if (m.err) return log('Max wearers: ' + m.err, 'bad');
+    send('changeHatMaxSupply', [id, m.n], `New max on ${p}`, HATS, abi, `change the max wearers of ${p} from ${h.max} to ${m.n}`);
+  };
 }
 
-async function send(fn, args, done, target = HATS, abiX = abi) {
+// Status of the change in flight, in the "Last change" card. A hash gets an explorer link.
+const TX_URL = 'https://optimistic.etherscan.io/tx/';
+function txStatus(text, cls, hash) {
+  const box = $('tx'); if (!box) return;
+  $('txCard').hidden = false; box.textContent = '';
+  const line = document.createElement('div'); if (cls) line.className = cls; line.textContent = text; box.appendChild(line);
+  if (hash && /^0x[0-9a-fA-F]{64}$/.test(hash)) {
+    const a = document.createElement('a'); a.href = TX_URL + hash; a.target = '_blank'; a.rel = 'noopener'; a.className = 'mono';
+    a.textContent = 'View on Optimism explorer: ' + hash.slice(0, 10) + '...'; box.appendChild(a);
+  }
+}
+
+// One write at a time: every button in the panel is off while a change is in flight.
+let busy = false;
+const lockPanel = () => { const bs = [...document.querySelectorAll('#detail button')]; const was = bs.map((b) => b.disabled); bs.forEach((b) => { b.disabled = true; }); return () => bs.forEach((b, i) => { b.disabled = was[i]; }); };
+
+// what: one plain sentence fragment saying what the transaction does, shown before the wallet opens.
+async function send(fn, args, done, target = HATS, abiX = abi, what = '') {
+  if (!$('tree')) return sendClaim(fn, args, done, target, abiX); // the claim page keeps its own path, unchanged
+  if (!wallet) return log('Connect your wallet first.', 'bad');
+  if (busy) { log('Wait for the last change to finish first.', 'bad'); return false; }
+  busy = true; const unlock = lockPanel();
+  const sentence = `This will ${what || done} on Optimism: one transaction, gas paid by your wallet.`;
+  let hash = null, receipt;
+  try {
+    txStatus(sentence + ' Checking it first...');
+    log(sentence);
+    await pub.simulateContract({ address: target, abi: abiX, functionName: fn, args, account });
+    txStatus(sentence + ' Waiting for your wallet: confirm there, or reject to cancel.');
+    hash = await wallet.writeContract({ address: target, abi: abiX, functionName: fn, args, account, chain: optimism });
+    txStatus('Sent. Waiting for Optimism to include it...', '', hash);
+    log('Sent: ' + hash);
+    receipt = await pub.waitForTransactionReceipt({ hash });
+  } catch (e) {
+    const m = e.shortMessage || e.message;
+    if (hash) {
+      // The transaction left the wallet, so it may still land: never tell the admin to simply retry.
+      txStatus('Sent, but the result could not be read: ' + m + '. Open the explorer link before trying again.', 'bad', hash);
+      log('Sent, but could not read the result: ' + m, 'bad');
+    } else {
+      txStatus('Stopped before sending: ' + m, 'bad');
+      log('Stopped: ' + m, 'bad');
+    }
+    busy = false; unlock(); return false;
+  }
+  if (receipt.status !== 'success') {
+    txStatus('Reverted on-chain: nothing changed. The gas was still spent.', 'bad', hash);
+    log(done + ': reverted on-chain, nothing changed.', 'bad');
+    busy = false; unlock(); return false;
+  }
+  txStatus('Confirmed: ' + done + '.', 'ok', hash);
+  log(done + '. Confirmed.', 'ok');
+  // The write is done. A refresh failure from here on is a display problem, not a failed change.
+  try { await loadTree(); if (selected) await select(selected); }
+  catch (e) { log('The change is confirmed, but the tree did not refresh: ' + (e.shortMessage || e.message) + '. Reload the page before making another change.', 'bad'); unlock(); }
+  busy = false; return true;
+}
+
+// The claim page's write, exactly as it was before the admin rework.
+async function sendClaim(fn, args, done, target = HATS, abiX = abi) {
   if (!wallet) return log('Connect your wallet first.', 'bad');
   try {
     await pub.simulateContract({ address: target, abi: abiX, functionName: fn, args, account });
@@ -220,8 +357,8 @@ const isOpen = (elig, id) => pub.readContract({ address: elig, abi: eligAbi, fun
 // One button: make the open module if it is not there yet, then point the hat at it.
 async function openUp(id, p) {
   const mod = await openAddr(id);
-  if (((await pub.getCode({ address: mod })) || '0x').length <= 2 && !(await send('createHatsModule', [ERC20_ELIG_IMPL, id, OPEN_ARGS, '0x', SALT], `Open module made for ${p}`, FACTORY, factoryAbi))) return;
-  await send('changeHatEligibility', [id, mod], `${p} is open to every wallet`);
+  if (((await pub.getCode({ address: mod })) || '0x').length <= 2 && !(await send('createHatsModule', [ERC20_ELIG_IMPL, id, OPEN_ARGS, '0x', SALT], `Open module made for ${p}`, FACTORY, factoryAbi, `deploy an open eligibility module for ${p} (step 1 of 2)`))) return;
+  await send('changeHatEligibility', [id, mod], `${p} is open to every wallet`, HATS, abi, `point ${p}'s eligibility at the open module ${mod}, so every wallet may wear it`);
 }
 const claimLink = (id, hatter) => location.origin + location.pathname + '?claim=0x' + id.toString(16).padStart(64, '0') + '&hatter=' + hatter;
 
@@ -234,8 +371,8 @@ async function claimSetup(id, p) {
   const claimable = deployed && await pub.readContract({ address: mod, abi: claimsAbi, functionName: 'isClaimableBy', args: [id] }).catch(() => false);
   const v = await pub.readContract({ address: HATS, abi, functionName: 'viewHat', args: [id] });
   const open = await isOpen(v[3], id);
-  box.innerHTML = `<hr><h2>Free to claim</h2>
-    <p style="color:var(--muted);margin:0">Anyone can claim this hat from their own wallet, gas on them. Uses Hats' own claims contract. Two signatures from an admin, once.</p>
+  box.innerHTML = `
+    <p class="hint">Anyone can claim this hat from their own wallet, gas on them. Uses Hats' own claims contract. An admin sets it up once: up to four transactions, one per step still open below.</p>
     <div class="mono" style="margin-top:6px">claims contract ${mod}</div>
     <p>${deployed ? '<span class="ok">1. Claims contract is set up.</span>' : '1. Claims contract not set up yet.'}<br>
     ${wearsAdmin ? `<span class="ok">2. It wears ${pp}, so it can hand out ${p}.</span>` : `2. It still needs to wear ${pp} (the hat above this one).`}<br>
@@ -245,10 +382,10 @@ async function claimSetup(id, p) {
     ${deployed && !wearsAdmin ? `<button id="clGive">2. Give it ${pp}</button>` : ''}
     ${open ? '' : '<button id="clOpen">4. Open to every wallet</button>'}</div>
     ${deployed && wearsAdmin && claimable && open ? `<label>Claim link to share</label><input readonly value="${esc(claimLink(id, mod))}" onclick="this.select()">` : ''}`;
-  const dep = $('clDeploy'); if (dep) dep.onclick = () => send('createHatsModule', [CLAIMS_IMPL, parent, '0x', encodeAbiParameters([{ type: 'uint256[]' }, { type: 'uint8[]' }], [[id], [1]]), SALT], `Claims contract set up for ${p}`, FACTORY, factoryAbi);
-  const give = $('clGive'); if (give) give.onclick = () => send('mintHat', [parent, mod], `Claims contract now wears ${pp}`);
+  const dep = $('clDeploy'); if (dep) dep.onclick = () => send('createHatsModule', [CLAIMS_IMPL, parent, '0x', encodeAbiParameters([{ type: 'uint256[]' }, { type: 'uint8[]' }], [[id], [1]]), SALT], `Claims contract set up for ${p}`, FACTORY, factoryAbi, `deploy the claims contract ${mod} for ${p}`);
+  const give = $('clGive'); if (give) give.onclick = () => send('mintHat', [parent, mod], `Claims contract now wears ${pp}`, HATS, abi, `give hat ${pp} to the claims contract ${mod}`);
   const op = $('clOpen'); if (op) op.onclick = () => openUp(id, p);
-  const on = $('clOn'); if (on) on.onclick = () => send('setHatClaimability', [id, 1], `Claiming on for ${p}`, mod, claimsAbi);
+  const on = $('clOn'); if (on) on.onclick = () => send('setHatClaimability', [id, 1], `Claiming on for ${p}`, mod, claimsAbi, `turn claiming on for ${p}`);
 }
 
 // Gas: Optimism charges L2 execution plus an L1 data fee; estimateTotalFee returns both, in wei.
