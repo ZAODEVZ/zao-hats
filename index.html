@@ -381,7 +381,7 @@ async function claimSetup(id, p, off = '') {
   const open = await isOpen(v[3], id);
   box.innerHTML = `
     <p class="hint">Anyone can claim this hat from their own wallet, gas on them. Uses Hats' own claims contract. An admin sets it up once: up to four transactions, one per step still open below.</p>
-    <div class="mono" style="margin-top:6px">claims contract ${mod}</div>
+    <div class="mono" style="margin-top:6px">claims contract ${esc(mod)}</div>
     <p>${deployed ? '<span class="ok">1. Claims contract is set up.</span>' : '1. Claims contract not set up yet.'}<br>
     ${wearsAdmin ? `<span class="ok">2. It wears ${pp}, so it can hand out ${p}.</span>` : `2. It still needs to wear ${pp} (the hat above this one).`}<br>
     ${claimable ? '<span class="ok">3. Claiming is on.</span>' : '3. Claiming is off.'}<br>
