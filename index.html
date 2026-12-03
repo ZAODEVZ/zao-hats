@@ -45,7 +45,7 @@ input,textarea{width:100%;background:var(--bg);color:var(--text);border:1px soli
   </section>
 </main>
 <script type="module">
-import { createPublicClient, createWalletClient, custom, http, parseAbi, isAddress, encodeAbiParameters, encodePacked, formatEther } from 'https://esm.sh/viem@2.21.55';
+import { createPublicClient, createWalletClient, custom, http, parseAbi, isAddress, encodeAbiParameters, encodePacked, encodeFunctionData, formatEther } from 'https://esm.sh/viem@2.21.55';
 import { optimism } from 'https://esm.sh/viem@2.21.55/chains';
 import { publicActionsL2 } from 'https://esm.sh/viem@2.21.55/op-stack';
 
@@ -260,7 +260,8 @@ const FLOOR = 5000000000000n; // 0.000005 ETH: wallets reserve the max fee, not 
 const ethText = (wei) => { const n = Number(formatEther(wei)); return n === 0 ? '0 ETH' : n < 0.000001 ? 'under 0.000001 ETH' : n.toPrecision(2).replace(/\.?0+$/, '') + ' ETH'; };
 const usdText = (wei, usd) => { if (!usd) return ''; const v = Number(formatEther(wei)) * usd; return v < 0.01 ? ' (under one cent)' : ` (about $${v.toFixed(2)})`; };
 async function claimFee(hatter, id, from) {
-  try { return await pub.estimateTotalFee({ account: from, address: hatter, abi: claimsAbi, functionName: 'claimHat', args: [id] }); }
+  // estimateTotalFee takes a raw transaction (to + data), not abi/functionName, so encode the claimHat call first.
+  try { return await pub.estimateTotalFee({ account: from, to: hatter, data: encodeFunctionData({ abi: claimsAbi, functionName: 'claimHat', args: [id] }) }); }
   catch { // the estimate reverts when this wallet cannot claim; fall back to a generous flat guess
     try { return 300000n * (await pub.getGasPrice()) * 2n; } catch { return null; }
   }
@@ -292,9 +293,11 @@ async function claimPage(hatHex, hatter) {
     btn.textContent = 'Claim it'; status('Checking your wallet on Optimism...');
     try {
       if (await pub.readContract({ address: HATS, abi, functionName: 'isWearerOfHat', args: [account, id] })) return status('<span class="ok">This wallet already wears this hat. Nothing to do.</span>');
-      const can = await pub.readContract({ address: hatter, abi: claimsAbi, functionName: 'accountCanClaim', args: [account, id] }).catch(() => false);
+      // No .catch here: a failed read must land in the catch below (with Check again), never read as "cannot claim".
+      const can = await pub.readContract({ address: hatter, abi: claimsAbi, functionName: 'accountCanClaim', args: [account, id] });
       if (!can) {
-        if (!(await isOpen(v[3], id))) return status('<span class="bad">This hat is not open to claims yet. Ask a ZAO admin to open it, then try again.</span>');
+        $('recheck').hidden = false; // an admin can open the hat or free a spot, so the wallet is never stuck here
+        if (!(await isOpen(v[3], id))) return status('<span class="bad">This hat is not open to claims yet. Ask a ZAO admin to open it, then press Check again.</span>');
         return status('<span class="bad">This wallet cannot claim this hat right now. Claiming may be off, or every spot is taken.</span>');
       }
       const [bal, f] = await Promise.all([pub.getBalance({ address: account }), claimFee(hatter, id, account)]);
@@ -310,7 +313,7 @@ async function claimPage(hatHex, hatter) {
       status(`<span class="ok">Ready. You have ${ethText(bal)} on Optimism, enough for the gas.</span>`);
     } catch (e) {
       $('recheck').hidden = false;
-      status('<span class="bad">Could not check your wallet: ' + esc(e.shortMessage || e.message) + '. Press Check again.</span>');
+      status('<span class="bad">Could not check your wallet: ' + esc((e.shortMessage || e.message || '').replace(/\.+$/, '')) + '. Press Check again.</span>');
     }
   }
   onAccount = check;
@@ -319,6 +322,13 @@ async function claimPage(hatHex, hatter) {
     if (!account) { await connect(); return; }
     if (!ready) return check();
     btn.disabled = true;
+    // Wrong network: ask the wallet to switch, and say so plainly if it will not (otherwise viem stops with a chain-mismatch error).
+    try {
+      if ((await wallet.getChainId()) !== optimism.id) await wallet.switchChain({ id: optimism.id });
+    } catch (e) {
+      btn.disabled = false;
+      return status('<span class="bad">Your wallet is on a different network. Switch it to Optimism, then press Claim it again.</span>');
+    }
     const ok = await send('claimHat', [id], 'Claimed ' + name, hatter, claimsAbi);
     if (!ok) btn.disabled = false; else check();
   };
