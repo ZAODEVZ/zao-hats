@@ -262,15 +262,23 @@ async function claimSetup(id, p) {
 const DUMMY = '0x000000000000000000000000000000000000dEaD';
 const ETH_USD = '0x13e3Ee699D1909E989722E753853AE30b17e08c5'; // Chainlink ETH / USD on Optimism, 8 decimals
 const feedAbi = parseAbi(['function latestRoundData() view returns (uint80,int256,uint256,uint256,uint80)']);
+const GAS_GUESS = 300000n; // flat L2 gas guess for the fallback, well above a claimHat call
 const HEADROOM = 3n; // fees move between the estimate and the click, so ask for three times the estimate
 const FLOOR = 5000000000000n; // 0.000005 ETH: wallets reserve the max fee, not the expected one, so very small balances still get refused
 const ethText = (wei) => { const n = Number(formatEther(wei)); return n === 0 ? '0 ETH' : n < 0.000001 ? 'under 0.000001 ETH' : n.toPrecision(2).replace(/\.?0+$/, '') + ' ETH'; };
 const usdText = (wei, usd) => { if (!usd) return ''; const v = Number(formatEther(wei)) * usd; return v < 0.01 ? ' (under one cent)' : ` (about $${v.toFixed(2)})`; };
 async function claimFee(hatter, id, from) {
   // estimateTotalFee takes a raw transaction (to + data), not abi/functionName, so encode the claimHat call first.
-  try { return await pub.estimateTotalFee({ account: from, to: hatter, data: encodeFunctionData({ abi: claimsAbi, functionName: 'claimHat', args: [id] }) }); }
-  catch { // the estimate reverts when this wallet cannot claim; fall back to a generous flat guess
-    try { return 300000n * (await pub.getGasPrice()) * 2n; } catch { return null; }
+  const data = encodeFunctionData({ abi: claimsAbi, functionName: 'claimHat', args: [id] });
+  try { return await pub.estimateTotalFee({ account: from, to: hatter, data }); }
+  catch { // the estimate reverts when this wallet cannot claim; fall back to a generous flat L2 guess PLUS the L1 data fee
+    // The L1 data fee depends only on the transaction bytes, so it can be read even when the L2 estimate reverts.
+    // gas is passed so estimateL1Fee does not run its own gas estimate, which would revert the same way.
+    // If either part cannot be read, return null: the gate then asks for FLOOR, never for an L2-only number.
+    try {
+      const [gasPrice, l1] = await Promise.all([pub.getGasPrice(), pub.estimateL1Fee({ account: from, to: hatter, data, gas: GAS_GUESS })]);
+      return GAS_GUESS * gasPrice * 2n + l1;
+    } catch { return null; }
   }
 }
 
