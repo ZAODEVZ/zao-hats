@@ -55,7 +55,8 @@ summary{cursor:pointer;font-weight:600}
   </section>
 </main>
 <script type="module">
-import { createPublicClient, createWalletClient, custom, http, parseAbi, isAddress, getAddress, encodeAbiParameters, encodePacked, encodeFunctionData, formatEther } from 'https://esm.sh/viem@2.21.55';
+// viem is pinned to one exact version (never a range or @latest), and vercel.json's CSP lets scripts load only from this site and esm.sh.
+import { createPublicClient, createWalletClient, custom, http, fallback, parseAbi, isAddress, getAddress, encodeAbiParameters, encodePacked, encodeFunctionData, formatEther } from 'https://esm.sh/viem@2.21.55';
 import { optimism } from 'https://esm.sh/viem@2.21.55/chains';
 import { publicActionsL2 } from 'https://esm.sh/viem@2.21.55/op-stack';
 
@@ -95,7 +96,9 @@ const abi = parseAbi([
   'function changeHatEligibility(uint256 _hatId,address _newEligibility)',
   'function batchCreateHats(uint256[] _admins,string[] _details,uint32[] _maxSupplies,address[] _eligibilityModules,address[] _toggleModules,bool[] _mutables,string[] _imageURIs) returns (bool)',
 ]);
-const pub = createPublicClient({ chain: optimism, transport: http('https://mainnet.optimism.io'), batch: { multicall: true } }).extend(publicActionsL2());
+// Two public Optimism RPCs: when the first fails, viem retries the read on the second.
+const RPCS = ['https://mainnet.optimism.io', 'https://optimism-rpc.publicnode.com'];
+const pub = createPublicClient({ chain: optimism, transport: fallback(RPCS.map((u) => http(u))), batch: { multicall: true } }).extend(publicActionsL2());
 let wallet = null, account = null, selected = null;
 let onAccount = () => { if (selected) select(selected); }; // the claim page swaps this for its own check
 const hats = new Map();
@@ -499,8 +502,29 @@ window.ethereum?.on?.('accountsChanged', (a) => {
   onAccount();
 });
 
+// A claim link is only honoured for a hat in tree 226 whose hatter is the claims contract Hats' factory
+// derives for that hat's parent. Anything else (a crafted link dressing up another contract as "a free ZAO
+// hat") gets a plain refusal and no claim button.
+async function checkClaimLink(hatHex, hatter) {
+  if (!/^0x[0-9a-fA-F]{64}$/.test(hatHex || '')) return 'The hat id in this link is not a full hat id.';
+  if (!isAddress(hatter || '')) return 'The claims contract in this link is not an address.';
+  const id = BigInt(hatHex); const parts = pretty(id);
+  if (parts[0] !== TOP) return 'This link is for a hat outside the ZAO tree (' + TOP + ').';
+  if (parts.length < 2) return 'A top hat cannot be claimed.';
+  const expected = await claimsAddr(parentOf(id));
+  if (getAddress(hatter) !== getAddress(expected)) return 'The claims contract in this link is not the one Hats makes for this hat.';
+  return null;
+}
+function refuseClaim(msg) {
+  document.querySelector('main').innerHTML = `<section class="card" style="grid-column:1/-1;max-width:520px;margin:0 auto;text-align:center">
+    <h2>This claim link does not work</h2><p class="bad">${esc(msg)}</p><p class="hint">Ask a ZAO admin for a fresh link.</p></section>`;
+}
 const q = new URLSearchParams(location.search);
-if (q.get('claim') && isAddress(q.get('hatter') || '')) claimPage(q.get('claim'), q.get('hatter')).catch((e) => log('Could not load this hat: ' + (e.shortMessage || e.message), 'bad'));
+if (q.get('claim') !== null) {
+  checkClaimLink(q.get('claim'), q.get('hatter'))
+    .then((bad) => (bad ? refuseClaim(bad) : claimPage(q.get('claim'), q.get('hatter'))))
+    .catch((e) => refuseClaim('Could not check this link: ' + (e.shortMessage || e.message) + '. Reload to try again.'));
+}
 else loadTree().catch((e) => { $('tree').textContent = 'Could not read the tree: ' + (e.shortMessage || e.message); });
 </script>
 </body>
