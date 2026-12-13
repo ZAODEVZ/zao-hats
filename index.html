@@ -266,8 +266,8 @@ const feedAbi = parseAbi(['function latestRoundData() view returns (uint80,int25
 const GAS_GUESS = 300000n; // flat L2 gas guess for the fallback, well above a claimHat call
 const HEADROOM = 3n; // fees move between the estimate and the click, so ask for three times the estimate
 const FLOOR = 5000000000000n; // 0.000005 ETH: wallets reserve the max fee, not the expected one, so very small balances still get refused
-const ethText = (wei) => { const n = Number(formatEther(wei)); return n === 0 ? '0 ETH' : n < 0.000001 ? 'under 0.000001 ETH' : n.toPrecision(2).replace(/\.?0+$/, '') + ' ETH'; };
-const ethUp = (wei) => { const n = Number(formatEther(wei)); if (n === 0) return '0 ETH'; const p = 10 ** (Math.floor(Math.log10(n)) - 1); return String(+(Math.ceil(n / p) * p).toPrecision(2)) + ' ETH'; }; // rounds up, for amounts the user must hold
+const ethText = (wei) => { const n = Number(formatEther(wei)); return n === 0 ? '0 ETH' : n < 0.000001 ? 'under 0.000001 ETH' : String(+n.toPrecision(2)) + ' ETH'; }; // + drops trailing zeros without eating the zero in 10
+const ethUp = (wei) => { if (wei <= 0n) return '0 ETH'; let p = 1n; while (wei / p >= 100n) p *= 10n; return formatEther(((wei + p - 1n) / p) * p) + ' ETH'; }; // two digits, rounded UP in whole wei, for amounts the user must hold
 const usdText = (wei, usd) => { if (!usd) return ''; const v = Number(formatEther(wei)) * usd; return v < 0.01 ? ' (under one cent)' : ` (about $${v.toFixed(2)})`; };
 async function claimFee(hatter, id, from) {
   // estimateTotalFee takes a raw transaction (to + data), not abi/functionName, so encode the claimHat call first.
@@ -346,7 +346,9 @@ async function claimPage(hatHex, hatter) {
   onAccount = check;
   if (account) check(); // a wallet connected before this page loaded gets checked too
   $('recheck').onclick = check;
+  let sending = false; // one claim in flight at a time; a second click waits for it
   btn.onclick = async () => {
+    if (sending) return;
     if (!account) { await connect(); return; }
     if (!ready) return check();
     const who = checked; // the account this click was approved for
@@ -360,7 +362,8 @@ async function claimPage(hatHex, hatter) {
     }
     // An account switch during the network switch re-runs check(); only send if that wallet passed it.
     if (!ready || checked !== who || who !== account) { btn.disabled = false; return; }
-    await send('claimHat', [id], 'Claimed ' + name, hatter, claimsAbi);
+    sending = true; ready = false;
+    try { await send('claimHat', [id], 'Claimed ' + name, hatter, claimsAbi); } finally { sending = false; }
     check(); // success or failure, the next click needs a fresh check
   };
 }
