@@ -12,4 +12,14 @@ Free claiming: on any hat, an admin sets up a claims contract from Hats' own Mul
 
 Also: set up a project in one signature (a Manager hat plus a member hat).
 
+Admin tools (ORD-2300):
+- Give a hat to up to 100 wallets in one transaction (`batchMintHats`): paste one address per line. Repeats are dropped, and it must fit the seats left.
+- Turn claiming off as well as on. See a hat's eligibility and toggle addresses, change the toggle (admins, on editable hats), and turn a hat on or off (only from its toggle address, as the contract requires).
+- The activity log stays in this browser across reloads (the last 500 lines). Download it, or the whole tree, as CSV.
+- Claim links work only for a hat in tree 226 whose `hatter` is the claims contract Hats' factory makes for that hat's parent. Any other link gets "This claim link does not work".
+- Reads fall back to a second public Optimism RPC. A read that fails shows "Could not check" with a Check again button, never a "no".
+- `vercel.json` sets a Content-Security-Policy: scripts load only from this site and esm.sh (viem at one exact version), and the page connects only to the two RPCs, esm.sh and the two IPFS gateways.
+
+Not built (each needs Zaal's call): a wearer list (fix 4: pick the data source), revoking a wearer (fix 6), pinning to IPFS (fix 11: needs a key), allowlists (fix 12), and a test setup (fix 13). History from on-chain events also needs an indexer (the same source as fix 4), so the history kept today is this browser's own activity log.
+
 Next: pin new names to IPFS so the Hats site shows them too.

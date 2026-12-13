@@ -51,7 +51,9 @@ summary{cursor:pointer;font-weight:600}
   <section>
     <div class="card" id="detail"><h2>Pick a hat</h2><p style="color:var(--muted)">Click any hat on the left to see it, make a hat under it, give it to someone, or change its name and image. Every change is signed by your own wallet. Nothing is sent to a server; this browser only remembers hat names so the tree loads faster.</p></div>
     <div class="card" id="txCard" style="margin-top:16px" hidden><h2>Last change</h2><div id="tx"></div></div>
-    <div class="card" style="margin-top:16px"><h2>Activity</h2><div id="log">Ready.</div></div>
+    <div class="card" style="margin-top:16px"><h2>Activity</h2><div id="log">Ready.</div>
+      <div class="row"><button class="ghost" id="csvLog">Download activity (CSV)</button><button class="ghost" id="csvTree">Download tree (CSV)</button><button class="ghost" id="clearLog">Clear activity</button></div>
+      <p class="hint">Activity is kept in this browser only (the last 500 lines), so it survives a reload. It is not shared or sent anywhere.</p></div>
   </section>
 </main>
 <script type="module">
@@ -94,16 +96,38 @@ const abi = parseAbi([
   'function changeHatImageURI(uint256 _hatId,string _newImageURI)',
   'function changeHatMaxSupply(uint256 _hatId,uint32 _newMaxSupply)',
   'function changeHatEligibility(uint256 _hatId,address _newEligibility)',
+  'function changeHatToggle(uint256 _hatId,address _newToggle)',
+  'function setHatStatus(uint256 _hatId,bool _newStatus) returns (bool)',
+  'function batchMintHats(uint256[] _hatIds,address[] _wearers) returns (bool)',
   'function batchCreateHats(uint256[] _admins,string[] _details,uint32[] _maxSupplies,address[] _eligibilityModules,address[] _toggleModules,bool[] _mutables,string[] _imageURIs) returns (bool)',
 ]);
 // Two public Optimism RPCs: when the first fails, viem retries the read on the second.
 const RPCS = ['https://mainnet.optimism.io', 'https://optimism-rpc.publicnode.com'];
 const pub = createPublicClient({ chain: optimism, transport: fallback(RPCS.map((u) => http(u))), batch: { multicall: true } }).extend(publicActionsL2());
 let wallet = null, account = null, selected = null;
+// Bumped on every select(): an async read that finishes after the person picked another hat sees a newer
+// number and drops its result, so hat A's answers never land in hat B's panel.
+let viewSeq = 0;
 let onAccount = () => { if (selected) select(selected); }; // the claim page swaps this for its own check
 const hats = new Map();
 const $ = (id) => document.getElementById(id);
-const log = (m, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = new Date().toLocaleTimeString() + '  ' + m; $('log').prepend(d); };
+// Activity: shown on the page and kept in this browser (localStorage), newest first, capped at LOG_KEEP.
+const LOG_KEEP = 500, LOG_KEY = 'zaoHatsActivity';
+const logStore = (() => { try { const a = JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } })();
+const showLine = (e) => { const d = document.createElement('div'); if (e.cls) d.className = e.cls; d.textContent = new Date(e.t).toLocaleString() + '  ' + e.m; return d; };
+const log = (m, cls) => {
+  const e = { t: new Date().toISOString(), m: String(m), cls: cls || '' };
+  logStore.unshift(e); logStore.length = Math.min(logStore.length, LOG_KEEP);
+  try { localStorage.setItem(LOG_KEY, JSON.stringify(logStore)); } catch { /* storage full or blocked: the line still shows */ }
+  $('log')?.prepend(showLine(e));
+};
+// CSV: every cell quoted, and a cell that starts like a formula is prefixed so a spreadsheet shows it as text.
+const csvCell = (v) => { let x = String(v ?? ''); if (/^[=+\-@\t\r]/.test(x)) x = "'" + x; return '"' + x.replace(/"/g, '""') + '"'; };
+const csv = (rows) => rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+function download(name, text) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ids: 32-bit top hat, then 16 bits per level
@@ -176,12 +200,28 @@ function wearers(raw, min, supply = 0) {
   if (n < min) return { err: supply >= min ? `It cannot be below ${supply}, the number of people wearing it now.` : 'It must be at least 1.' };
   return { n };
 }
+const sameAddr = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
+// Batch give: one batchMintHats call, capped so the transaction stays well under the block gas limit.
+const BATCH_MAX = 100;
+// Parses a pasted list into checksummed, de-duplicated addresses, or the first problem found.
+function parseWallets(raw) {
+  const parts = String(raw ?? '').split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean);
+  const seen = new Set(); const out = [];
+  for (const [i, a] of parts.entries()) {
+    if (!isAddress(a)) return { err: `Entry ${i + 1} (${a.slice(0, 14)}) is not a wallet address.` };
+    const c = getAddress(a); if (seen.has(c)) continue; seen.add(c); out.push(c);
+  }
+  if (!out.length) return { err: '' };
+  if (out.length > BATCH_MAX) return { err: `That is ${out.length} wallets; give at most ${BATCH_MAX} at a time.` };
+  return { list: out };
+}
 const short = (s, n = 60) => (s.length > n ? s.slice(0, n) + '...' : s);
 
 async function select(id) {
-  selected = id; render(); const h = hats.get(id); const p = pretty(id).join('.');
+  selected = id; const seq = ++viewSeq; render(); const h = hats.get(id); const p = pretty(id).join('.');
   // admin: true, false, or 'err' when the read failed (a failed read is not a "no")
   const admin = account ? await pub.readContract({ address: HATS, abi, functionName: 'isAdminOfHat', args: [account, id] }).catch(() => 'err') : null;
+  if (seq !== viewSeq) return; // another hat was picked while this read was out
   const canTry = !!account && admin !== false;
   const lockMsg = 'Connect an admin wallet to change this hat';
   const off = canTry ? '' : ` disabled title="${lockMsg}"`;
@@ -191,6 +231,8 @@ async function select(id) {
     : admin === 'err' ? '<div class="banner bad"><span class="bad">Could not check admin rights.</span> Buttons stay on; each change is checked again before your wallet opens.</div>'
     : '<div class="banner bad"><span class="bad">Your wallet is not an admin of this hat.</span> Changes are turned off.</div>';
   const next = `${p}.${h.last + 1}`;
+  // setHatStatus is only allowed from the hat's toggle address, not from an admin.
+  const isToggle = !!account && sameAddr(account, h.toggle);
   const hasParent = !!parentOf(id);
   $('detail').innerHTML = `${banner}
     <h2>${esc(h.name)}</h2>
@@ -203,6 +245,12 @@ async function select(id) {
       <label>Their wallet address</label><input id="mintTo" placeholder="0x...">
       <p class="hint mono" id="mintPrev"></p>
       <div class="row"><button id="mintb" disabled${canTry ? '' : ` title="${lockMsg}"`}>Give ${p} to this wallet</button></div>
+      <details><summary>Give to many wallets</summary>
+        <p class="hint">One wallet address per line (commas work too), up to ${BATCH_MAX} at a time. One transaction gives the hat to all of them.</p>
+        <textarea id="bulkTo" rows="5" placeholder="0x...&#10;0x..."></textarea>
+        <p class="hint mono" id="bulkPrev"></p>
+        <div class="row"><button id="bulkb" disabled${canTry ? '' : ` title="${lockMsg}"`}>Give ${p} to these wallets</button></div>
+      </details>
       <h4>Add a sub-hat</h4>
       <label>Name</label><input id="cName" placeholder="Zoostr">
       <label>Image link (PNG or JPG)</label><input id="cImg" placeholder="https://...">
@@ -227,8 +275,23 @@ async function select(id) {
       <label>Max wearers (now ${h.max}, worn by ${h.supply})</label><input id="eMax" inputmode="numeric" value="${h.max}">
       <p class="hint bad" id="eMaxErr"></p>
       <div class="row"><button class="ghost" id="maxb" disabled>Save max wearers</button></div>
+    </div>
+
+    <div class="group"><h3>Who may wear it, and on or off</h3>
+      <p class="hint">Eligibility decides who may wear this hat. The toggle decides whether the hat is on.</p>
+      <div class="mono">eligibility ${esc(h.eligibility)}${sameAddr(h.eligibility, NO_MODULE) ? ' (none set)' : ''}</div>
+      <div class="mono">toggle ${esc(h.toggle)}${sameAddr(h.toggle, NO_MODULE) ? ' (none set)' : ''}</div>
+      <label>New toggle address</label><input id="tAddr" placeholder="0x...">
+      <p class="hint" id="tHint">${h.mutable ? '' : 'This hat is locked, so its toggle cannot change.'}</p>
+      <div class="row"><button class="ghost" id="toggleb" disabled${canTry ? '' : ` title="${lockMsg}"`}>Save toggle</button></div>
+      <div class="row"><button class="ghost" id="statusb"${isToggle ? '' : ' disabled'}>Turn ${p} ${h.active ? 'off' : 'on'}</button></div>
+      <p class="hint">${isToggle ? 'Your wallet is this hat\'s toggle, so it can turn the hat on or off.' : `Only the toggle address can turn this hat on or off${account ? '; your wallet is not it' : ''}.`}</p>
     </div>`;
-  $('chkb').onclick = async () => { const a = $('chk').value.trim(); if (!isAddress(a)) return log('That is not a wallet address.', 'bad'); const w = await pub.readContract({ address: HATS, abi, functionName: 'isWearerOfHat', args: [a, id] }); log(`${a.slice(0, 8)}... ${w ? 'wears' : 'does not wear'} ${p}`, w ? 'ok' : ''); };
+  $('chkb').onclick = async () => {
+    const a = $('chk').value.trim(); if (!isAddress(a)) return log('That is not a wallet address.', 'bad');
+    try { const w = await pub.readContract({ address: HATS, abi, functionName: 'isWearerOfHat', args: [a, id] }); log(`${a.slice(0, 8)}... ${w ? 'wears' : 'does not wear'} ${p}`, w ? 'ok' : ''); }
+    catch (e) { log(`Could not check whether ${a.slice(0, 8)}... wears ${p}: ${e.shortMessage || e.message}. Try again.`, 'bad'); }
+  };
 
   // Give: show the checksummed address before anything is sent, and only turn the button on for a real address.
   const mintSync = () => {
@@ -239,6 +302,27 @@ async function select(id) {
   $('mintTo').oninput = mintSync;
   $('mintb').onclick = () => { const a = $('mintTo').value.trim(); if (!isAddress(a)) return log('That is not a wallet address.', 'bad'); const to = getAddress(a); send('mintHat', [id, to], `Gave ${p} to ${to}`, HATS, abi, `give hat ${p} to ${to}`); };
 
+  // Batch give: every line must be a real address; repeats are dropped; it must fit the seats left.
+  const left = Math.max(0, h.max - h.supply);
+  const bulkSync = () => {
+    const r = parseWallets($('bulkTo').value);
+    const tooMany = r.list && r.list.length > left;
+    $('bulkPrev').textContent = r.err ? r.err : tooMany ? `${r.list.length} wallets, but only ${left} seats are left on ${p}.` : r.list ? `Will give ${p} to ${r.list.length} wallet${r.list.length === 1 ? '' : 's'}.` : '';
+    $('bulkb').disabled = !canTry || !r.list || tooMany;
+  };
+  $('bulkTo').oninput = bulkSync;
+  $('bulkb').onclick = () => {
+    const r = parseWallets($('bulkTo').value); if (!r.list) return log(r.err || 'Paste at least one wallet address.', 'bad');
+    if (r.list.length > left) return log(`Only ${left} seats are left on ${p}.`, 'bad');
+    send('batchMintHats', [r.list.map(() => id), r.list], `Gave ${p} to ${r.list.length} wallets`, HATS, abi, `give hat ${p} to ${r.list.length} wallets: ${r.list.map((a) => a.slice(0, 8) + '...').join(', ')}`);
+  };
+
+  // Toggle and status.
+  const toggleSync = () => { const a = $('tAddr').value.trim(); $('toggleb').disabled = !canTry || !h.mutable || !isAddress(a) || sameAddr(a, h.toggle); };
+  $('tAddr').oninput = toggleSync;
+  $('toggleb').onclick = () => { const a = $('tAddr').value.trim(); if (!isAddress(a)) return log('That is not an address.', 'bad'); const t = getAddress(a); send('changeHatToggle', [id, t], `New toggle on ${p}`, HATS, abi, `make ${t} the toggle of ${p} (it alone can then turn ${p} on or off)`); };
+  $('statusb').onclick = () => send('setHatStatus', [id, !h.active], `${p} turned ${h.active ? 'off' : 'on'}`, HATS, abi, `turn ${p} ${h.active ? 'off: its wearers stop counting as wearing it' : 'on'}`);
+
   $('createb').onclick = () => {
     const n = $('cName').value.trim(); if (!n) return log('Give the hat a name first.', 'bad');
     const m = wearers($('cMax').value, 1); if (m.err) return log('How many people can wear it: ' + m.err, 'bad');
@@ -247,13 +331,19 @@ async function select(id) {
   $('projb').onclick = () => {
     const n = $('pName').value.trim(); if (!n) return log('Give the project a name first.', 'bad');
     const m = wearers($('pMax').value, 1); if (m.err) return log('How many members: ' + m.err, 'bad');
-    const mgr = childId(id, h.last + 1); const im = $('pImg').value.trim();
-    openAddr(childId(mgr, 1))
-      .then((open) => send('batchCreateHats', [[id, mgr], [n + ' Manager', n], [5, m.n], [NO_MODULE, open], [NO_MODULE, NO_MODULE], [true, true], [im, im]], `Made ${n} Manager and ${n} under ${p}`, HATS, abi,
+    const im = $('pImg').value.trim();
+    // The Manager's id is read fresh from the chain: if someone made a hat here since the tree loaded,
+    // h.last is stale and the member hat would be built under the wrong id.
+    pub.readContract({ address: HATS, abi, functionName: 'getNextId', args: [id] })
+      .then(async (mgr) => {
+        if (mgr !== childId(id, h.last + 1)) throw new Error(`a hat was made under ${p} since the tree loaded; the next free id is now ${pretty(mgr).join('.')}. Reload and try again`);
+        return [mgr, await openAddr(childId(mgr, 1))];
+      })
+      .then(([mgr, open]) => send('batchCreateHats', [[id, mgr], [n + ' Manager', n], [5, m.n], [NO_MODULE, open], [NO_MODULE, NO_MODULE], [true, true], [im, im]], `Made ${n} Manager and ${n} under ${p}`, HATS, abi,
         `create "${short(n)} Manager" at ${next} (5 wearers) and "${short(n)}" at ${next}.1 (up to ${m.n} wearers, open to every wallet)`))
       .catch((e) => log('Stopped: ' + (e.shortMessage || e.message), 'bad'));
   };
-  if (hasParent) claimSetup(id, p, off);
+  if (hasParent) claimSetup(id, p, off, seq);
 
   // Edit: each Save stays off until its box differs from what is on-chain, so an untouched box can never be written.
   const editSync = () => {
@@ -356,8 +446,7 @@ async function sendClaim(fn, args, done, target = HATS, abiX = abi) {
 const parentOf = (id) => { const parts = pretty(id); return parts.length > 1 ? toId(parts.slice(0, -1)) : null; };
 const claimsAddr = (parent) => pub.readContract({ address: FACTORY, abi: factoryAbi, functionName: 'getHatsModuleAddress', args: [CLAIMS_IMPL, parent, '0x', SALT] });
 const openAddr = (id) => pub.readContract({ address: FACTORY, abi: factoryAbi, functionName: 'getHatsModuleAddress', args: [ERC20_ELIG_IMPL, id, OPEN_ARGS, SALT] });
-const isOpen = (elig, id) => pub.readContract({ address: elig, abi: eligAbi, functionName: 'getWearerStatus', args: ['0x000000000000000000000000000000000000dEaD', id] }).then(([e, s]) => e && s).catch(() => false);
-// Claim page version: a failed read throws (so the page says it could not check), never reads as "not open".
+// A failed read throws (so the page says it could not check), never reads as "not open".
 // An eligibility address with no code is a real "not open", not a failed read, so it is answered from getCode first.
 const isOpenStrict = async (elig, id) => {
   if (((await pub.getCode({ address: elig })) || '0x').length <= 2) return false;
@@ -373,30 +462,48 @@ async function openUp(id, p) {
 const claimLink = (id, hatter) => location.origin + location.pathname + '?claim=0x' + id.toString(16).padStart(64, '0') + '&hatter=' + hatter;
 
 // off: '' for a wallet that may write, or the same disabled attribute the six panel write buttons get.
-async function claimSetup(id, p, off = '') {
+// Each read is true, false, or 'err' (could not check). A failed read never shows as "no", and the step it
+// belongs to gets no action button until a re-check answers it.
+const tri = (pr) => pr.then((v) => v, () => 'err');
+async function claimSetup(id, p, off = '', seq = viewSeq) {
   const box = $('claimBox'); const parent = parentOf(id); if (!parent || !box) return;
+  const stale = () => seq !== viewSeq || !box.isConnected;
   const pp = pretty(parent).join('.');
-  const mod = await claimsAddr(parent);
-  const deployed = ((await pub.getCode({ address: mod })) || '0x').length > 2;
-  const wearsAdmin = deployed && await pub.readContract({ address: HATS, abi, functionName: 'isWearerOfHat', args: [mod, parent] });
-  const claimable = deployed && await pub.readContract({ address: mod, abi: claimsAbi, functionName: 'isClaimableBy', args: [id] }).catch(() => false);
-  const v = await pub.readContract({ address: HATS, abi, functionName: 'viewHat', args: [id] });
-  const open = await isOpen(v[3], id);
+  let mod, deployed, v;
+  try {
+    mod = await claimsAddr(parent);
+    deployed = ((await pub.getCode({ address: mod })) || '0x').length > 2;
+    v = await pub.readContract({ address: HATS, abi, functionName: 'viewHat', args: [id] });
+  } catch (e) {
+    if (stale()) return;
+    box.innerHTML = `<p class="bad">Could not check the claims contract: ${esc(e.shortMessage || e.message)}.</p><div class="row"><button class="ghost" id="clRetry">Check again</button></div>`;
+    $('clRetry').onclick = () => claimSetup(id, p, off, seq);
+    return;
+  }
+  const wearsAdmin = deployed ? await tri(pub.readContract({ address: HATS, abi, functionName: 'isWearerOfHat', args: [mod, parent] })) : false;
+  const claimable = deployed ? await tri(pub.readContract({ address: mod, abi: claimsAbi, functionName: 'isClaimableBy', args: [id] })) : false;
+  const open = await tri(isOpenStrict(v[3], id));
+  if (stale()) return; // another hat was picked while these reads were out
+  const step = (val, yes, no, what) => (val === 'err' ? `<span class="bad">Could not check ${what}.</span>` : val ? `<span class="ok">${yes}</span>` : no);
+  const unknown = [wearsAdmin, claimable, open].includes('err');
   box.innerHTML = `
     <p class="hint">Anyone can claim this hat from their own wallet, gas on them. Uses Hats' own claims contract. An admin sets it up once: up to four transactions, one per step still open below.</p>
     <div class="mono" style="margin-top:6px">claims contract ${esc(mod)}</div>
     <p>${deployed ? '<span class="ok">1. Claims contract is set up.</span>' : '1. Claims contract not set up yet.'}<br>
-    ${wearsAdmin ? `<span class="ok">2. It wears ${pp}, so it can hand out ${p}.</span>` : `2. It still needs to wear ${pp} (the hat above this one).`}<br>
-    ${claimable ? '<span class="ok">3. Claiming is on.</span>' : '3. Claiming is off.'}<br>
-    ${open ? '<span class="ok">4. Every wallet is allowed to wear it.</span>' : '4. No wallet is allowed to wear it yet, so claims fail. Open it to every wallet (one or two signatures).'}</p>
-    <div class="row">${deployed ? (claimable ? '' : `<button class="ghost" id="clOn"${off}>Turn claiming on</button>`) : `<button id="clDeploy"${off}>1. Set up claims contract</button>`}
-    ${deployed && !wearsAdmin ? `<button id="clGive"${off}>2. Give it ${pp}</button>` : ''}
-    ${open ? '' : `<button id="clOpen"${off}>4. Open to every wallet</button>`}</div>
-    ${deployed && wearsAdmin && claimable && open ? `<label>Claim link to share</label><input readonly value="${esc(claimLink(id, mod))}" onclick="this.select()">` : ''}`;
+    ${step(wearsAdmin, `2. It wears ${pp}, so it can hand out ${p}.`, `2. It still needs to wear ${pp} (the hat above this one).`, `2. whether it wears ${pp}`)}<br>
+    ${step(claimable, '3. Claiming is on.', '3. Claiming is off.', '3. whether claiming is on')}<br>
+    ${step(open, '4. Every wallet is allowed to wear it.', '4. No wallet is allowed to wear it yet, so claims fail. Open it to every wallet (one or two signatures).', '4. who may wear it')}</p>
+    <div class="row">${deployed ? (claimable === true ? `<button class="ghost" id="clOff"${off}>Turn claiming off</button>` : claimable === false ? `<button class="ghost" id="clOn"${off}>Turn claiming on</button>` : '') : `<button id="clDeploy"${off}>1. Set up claims contract</button>`}
+    ${deployed && wearsAdmin === false ? `<button id="clGive"${off}>2. Give it ${pp}</button>` : ''}
+    ${open === false ? `<button id="clOpen"${off}>4. Open to every wallet</button>` : ''}
+    ${unknown ? '<button class="ghost" id="clRetry">Check again</button>' : ''}</div>
+    ${deployed && wearsAdmin === true && claimable === true && open === true ? `<label>Claim link to share</label><input readonly value="${esc(claimLink(id, mod))}" onclick="this.select()">` : ''}`;
   const dep = $('clDeploy'); if (dep) dep.onclick = () => send('createHatsModule', [CLAIMS_IMPL, parent, '0x', encodeAbiParameters([{ type: 'uint256[]' }, { type: 'uint8[]' }], [[id], [1]]), SALT], `Claims contract set up for ${p}`, FACTORY, factoryAbi, `deploy the claims contract ${mod} for ${p}`);
   const give = $('clGive'); if (give) give.onclick = () => send('mintHat', [parent, mod], `Claims contract now wears ${pp}`, HATS, abi, `give hat ${pp} to the claims contract ${mod}`);
   const op = $('clOpen'); if (op) op.onclick = () => openUp(id, p);
   const on = $('clOn'); if (on) on.onclick = () => send('setHatClaimability', [id, 1], `Claiming on for ${p}`, mod, claimsAbi, `turn claiming on for ${p}`);
+  const offB = $('clOff'); if (offB) offB.onclick = () => send('setHatClaimability', [id, 0], `Claiming off for ${p}`, mod, claimsAbi, `turn claiming off for ${p}: the claim link stops working, and people who already wear it keep it`);
+  const re = $('clRetry'); if (re) re.onclick = () => claimSetup(id, p, off, seq);
 }
 
 // Gas: Optimism charges L2 execution plus an L1 data fee; estimateTotalFee returns both, in wei.
@@ -428,6 +535,7 @@ async function claimPage(hatHex, hatter) {
     <div class="row" style="justify-content:center"><button id="claimNow">Connect wallet</button><button class="ghost" id="recheck" hidden>Check again</button></div>
     <div id="log" style="margin-top:12px"></div></section>`;
   let usd = null, fee = null, ready = false;
+  // A failed price read only drops the dollar figure; the ETH figure still shows.
   pub.readContract({ address: ETH_USD, abi: feedAbi, functionName: 'latestRoundData' }).then((r) => { usd = Number(r[1]) / 1e8; showFee(); }).catch(() => {});
   const showFee = () => { if (fee) $('gasLine').textContent = `Estimated gas to claim: ${ethText(fee)}${usdText(fee, usd)} on Optimism.`; };
   const status = (html) => { $('claimStatus').innerHTML = html ? `<p>${html}</p>` : ''; };
@@ -493,6 +601,14 @@ async function connect() {
   log('Wallet connected.', 'ok'); onAccount();
 }
 $('connect').onclick = connect;
+if ($('csvLog')) {
+  if (logStore.length) { $('log').textContent = ''; for (const e of [...logStore].reverse()) $('log').prepend(showLine(e)); }
+  const day = () => new Date().toISOString().slice(0, 10);
+  $('csvLog').onclick = () => download(`zao-hats-activity-${day()}.csv`, csv([['time (UTC)', 'kind', 'message'], ...logStore.map((e) => [e.t, e.cls || 'info', e.m])]));
+  $('csvTree').onclick = () => download(`zao-hats-tree-${TOP}-${day()}.csv`, csv([['hat', 'hat id', 'name', 'worn', 'max', 'active', 'editable', 'eligibility', 'toggle', 'details', 'image'],
+    ...[...hats.values()].sort((a, b) => (a.id < b.id ? -1 : 1)).map((h) => [pretty(h.id).join('.'), '0x' + h.id.toString(16).padStart(64, '0'), h.name, h.supply, h.max, h.active, h.mutable, h.eligibility, h.toggle, h.details, h.image])]));
+  $('clearLog').onclick = () => { logStore.length = 0; try { localStorage.removeItem(LOG_KEY); } catch {} $('log').textContent = 'Cleared.'; };
+}
 // A wallet that switches accounts mid-page gets re-checked, so a balance check never describes the wrong wallet.
 window.ethereum?.on?.('accountsChanged', (a) => {
   if (!wallet) return;
