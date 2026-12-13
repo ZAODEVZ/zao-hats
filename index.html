@@ -267,6 +267,7 @@ const GAS_GUESS = 300000n; // flat L2 gas guess for the fallback, well above a c
 const HEADROOM = 3n; // fees move between the estimate and the click, so ask for three times the estimate
 const FLOOR = 5000000000000n; // 0.000005 ETH: wallets reserve the max fee, not the expected one, so very small balances still get refused
 const ethText = (wei) => { const n = Number(formatEther(wei)); return n === 0 ? '0 ETH' : n < 0.000001 ? 'under 0.000001 ETH' : n.toPrecision(2).replace(/\.?0+$/, '') + ' ETH'; };
+const ethUp = (wei) => { const n = Number(formatEther(wei)); if (n === 0) return '0 ETH'; const p = 10 ** (Math.floor(Math.log10(n)) - 1); return String(+(Math.ceil(n / p - 1e-9) * p).toPrecision(2)) + ' ETH'; }; // rounds up, for amounts the user must hold
 const usdText = (wei, usd) => { if (!usd) return ''; const v = Number(formatEther(wei)) * usd; return v < 0.01 ? ' (under one cent)' : ` (about $${v.toFixed(2)})`; };
 async function claimFee(hatter, id, from) {
   // estimateTotalFee takes a raw transaction (to + data), not abi/functionName, so encode the claimHat call first.
@@ -310,12 +311,17 @@ async function claimPage(hatHex, hatter) {
     if (!account) { btn.textContent = 'Connect wallet'; btn.disabled = false; return; }
     btn.textContent = 'Claim it'; status('Checking your wallet on Optimism...');
     try {
-      if (await pub.readContract({ address: HATS, abi, functionName: 'isWearerOfHat', args: [who, id] })) return status('<span class="ok">This wallet already wears this hat. Nothing to do.</span>');
+      const wears = await pub.readContract({ address: HATS, abi, functionName: 'isWearerOfHat', args: [who, id] });
+      if (stale()) return;
+      if (wears) return status('<span class="ok">This wallet already wears this hat. Nothing to do.</span>');
       // No .catch here: a failed read must land in the catch below (with Check again), never read as "cannot claim".
       const can = await pub.readContract({ address: hatter, abi: claimsAbi, functionName: 'accountCanClaim', args: [who, id] });
+      if (stale()) return;
       if (!can) {
         $('recheck').hidden = false; // an admin can open the hat or free a spot, so the wallet is never stuck here
-        if (!(await isOpenStrict(v[3], id))) return status('<span class="bad">This hat is not open to claims yet. Ask a ZAO admin to open it, then press Check again.</span>');
+        const open = await isOpenStrict(v[3], id);
+        if (stale()) return;
+        if (!open) return status('<span class="bad">This hat is not open to claims yet. Ask a ZAO admin to open it, then press Check again.</span>');
         return status('<span class="bad">This wallet cannot claim this hat right now. Claiming may be off, or every spot is taken.</span>');
       }
       const [bal, f] = await Promise.all([pub.getBalance({ address: who }), claimFee(hatter, id, who)]);
@@ -326,17 +332,19 @@ async function claimPage(hatHex, hatter) {
       if (bal === 0n || bal < need) {
         $('recheck').hidden = false;
         return status(`<span class="bad">${bal === 0n ? 'This wallet has no ETH on Optimism' : `This wallet has ${ethText(bal)} on Optimism, which is not enough`}, so it cannot pay the gas to claim.</span><br>
-          To claim, keep at least ${ethText(need)}${usdText(need, usd)} in this wallet on Optimism (not Ethereum mainnet or Base).
+          To claim, keep at least ${ethUp(need)}${usdText(need, usd)} in this wallet on Optimism (not Ethereum mainnet or Base).
           Send a little ETH to this wallet on the Optimism network, from an exchange that supports Optimism withdrawals or with a bridge, then press Check again.`);
       }
       ready = true; checked = who; btn.disabled = false;
       status(`<span class="ok">Ready. You have ${ethText(bal)} on Optimism, enough for the gas.</span>`);
     } catch (e) {
+      if (stale()) return;
       $('recheck').hidden = false;
       status('<span class="bad">Could not check your wallet: ' + esc((e.shortMessage || e.message || '').replace(/\.+$/, '')) + '. Press Check again.</span>');
     }
   }
   onAccount = check;
+  if (account) check(); // a wallet connected before this page loaded gets checked too
   $('recheck').onclick = check;
   btn.onclick = async () => {
     if (!account) { await connect(); return; }
