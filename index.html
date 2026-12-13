@@ -317,7 +317,8 @@ async function claimPage(hatHex, hatter) {
       }
       const [bal, f] = await Promise.all([pub.getBalance({ address: account }), claimFee(hatter, id, account)]);
       if (f) { fee = f; showFee(); }
-      const need = (fee || 0n) * HEADROOM > FLOOR ? fee * HEADROOM : FLOOR;
+      // Only this wallet's fresh estimate sizes the need; with none, ask for FLOOR, never a cached number.
+      const need = f && f * HEADROOM > FLOOR ? f * HEADROOM : FLOOR;
       if (bal === 0n || bal < need) {
         $('recheck').hidden = false;
         return status(`<span class="bad">${bal === 0n ? 'This wallet has no ETH on Optimism' : `This wallet has ${ethText(bal)} on Optimism, which is not enough`}, so it cannot pay the gas to claim.</span><br>
@@ -344,6 +345,8 @@ async function claimPage(hatHex, hatter) {
       btn.disabled = false;
       return status('<span class="bad">Your wallet is on a different network. Switch it to Optimism, then press Claim it again.</span>');
     }
+    // An account switch during the network switch re-runs check(); only send if that wallet passed it.
+    if (!ready) { btn.disabled = false; return; }
     const ok = await send('claimHat', [id], 'Claimed ' + name, hatter, claimsAbi);
     if (!ok) btn.disabled = false; else check();
   };
