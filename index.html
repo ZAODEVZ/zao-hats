@@ -180,12 +180,19 @@ async function select(id) {
   // admin: true, false, or 'err' when the read failed (a failed read is not a "no")
   const admin = account ? await pub.readContract({ address: HATS, abi, functionName: 'isAdminOfHat', args: [account, id] }).catch(() => 'err') : null;
   const canTry = !!account && admin !== false;
+  // The contract also lets a wearer make hats under their own hat, without being able to change it.
+  const wears = account && admin !== true ? await pub.readContract({ address: HATS, abi, functionName: 'isWearerOfHat', args: [account, id] }).catch(() => 'err') : false;
+  const canMake = canTry || (!!account && wears !== false);
   const lockMsg = 'Connect an admin wallet to change this hat';
   const off = canTry ? '' : ` disabled title="${lockMsg}"`;
   const lockHint = canTry ? '' : `<p class="hint">${lockMsg}.</p>`;
+  const makeOff = canMake ? '' : off;
+  const makeHint = !canTry && canMake ? '<p class="hint">Only an admin can give this hat or set up claiming.</p>' : lockHint;
   const banner = !account ? '<div class="banner">Connect your wallet to change this hat.</div>'
     : admin === true ? '<div class="banner ok"><span class="ok">Your wallet is an admin of this hat.</span></div>'
     : admin === 'err' ? '<div class="banner bad"><span class="bad">Could not check admin rights.</span> Buttons stay on; each change is checked again before your wallet opens.</div>'
+    : wears === true ? '<div class="banner ok"><span class="ok">You wear this hat: you can make hats under it, but not change it.</span></div>'
+    : wears === 'err' ? '<div class="banner bad"><span class="bad">Your wallet is not an admin of this hat, and whether you wear it could not be checked.</span> Making hats under it stays on; each change is checked again before your wallet opens.</div>'
     : '<div class="banner bad"><span class="bad">Your wallet is not an admin of this hat.</span> Changes are turned off.</div>';
   const next = `${p}.${h.last + 1}`;
   const hasParent = !!parentOf(id);
@@ -195,7 +202,7 @@ async function select(id) {
     <div class="mono" style="margin-top:4px">${'0x' + id.toString(16).padStart(64, '0')}</div>
     <label>Does this address wear it?</label><div class="row" style="margin:0"><input id="chk" placeholder="0x..."><button class="ghost" id="chkb">Check</button></div>
 
-    <div class="group"><h3>Give and make</h3>${lockHint}
+    <div class="group"><h3>Give and make</h3>${makeHint}
       <h4>Give this hat</h4>
       <label>Their wallet address</label><input id="mintTo" placeholder="0x...">
       <p class="hint mono" id="mintPrev"></p>
@@ -204,13 +211,13 @@ async function select(id) {
       <label>Name</label><input id="cName" placeholder="Zoostr">
       <label>Image link (PNG or JPG)</label><input id="cImg" placeholder="https://...">
       <label>How many people can wear it</label><input id="cMax" inputmode="numeric" value="10000">
-      <div class="row"><button id="createb"${off}>Create hat ${next}</button></div>
+      <div class="row"><button id="createb"${makeOff}>Create hat ${next}</button></div>
       <details><summary>New project (Manager + member)</summary>
-        <p class="hint">Makes a Manager hat under this hat, and a member hat under the Manager that every wallet may wear, in one transaction.</p>
+        <p class="hint">Makes a Manager hat under this hat, and a member hat under the Manager, in one transaction.</p>
         <label>Project name</label><input id="pName" placeholder="Zoostr">
         <label>Image link (PNG or JPG)</label><input id="pImg" placeholder="https://...">
         <label>How many members</label><input id="pMax" inputmode="numeric" value="10000">
-        <div class="row"><button id="projb"${off}>Create ${next} Manager + ${next}.1 member</button></div>
+        <div class="row"><button id="projb"${makeOff}>Create ${next} Manager + ${next}.1 member</button></div>
       </details>
       ${hasParent ? '<details><summary>Claim link</summary><div id="claimBox">Checking the claims contract...</div></details>' : ''}
     </div>
@@ -247,7 +254,7 @@ async function select(id) {
     const mgr = childId(id, h.last + 1); const im = $('pImg').value.trim();
     openAddr(childId(mgr, 1))
       .then((open) => send('batchCreateHats', [[id, mgr], [n + ' Manager', n], [5, m.n], [NO_MODULE, open], [NO_MODULE, NO_MODULE], [true, true], [im, im]], `Made ${n} Manager and ${n} under ${p}`, HATS, abi,
-        `create "${short(n)} Manager" at ${next} (5 wearers) and "${short(n)}" at ${next}.1 (up to ${m.n} wearers, open to every wallet)`))
+        `create "${short(n)} Manager" at ${next} (5 wearers) and "${short(n)}" at ${next}.1 (up to ${m.n} wearers)`))
       .catch((e) => log('Stopped: ' + (e.shortMessage || e.message), 'bad'));
   };
   if (hasParent) claimSetup(id, p, off);
