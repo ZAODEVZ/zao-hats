@@ -298,14 +298,15 @@ async function send(fn, args, done, target = HATS, abiX = abi, what = '') {
   if (!wallet) return log('Connect your wallet first.', 'bad');
   if (busy) { log('Wait for the last change to finish first.', 'bad'); return false; }
   busy = true; const unlock = lockPanel();
+  const from = account; // one account from simulate to write, even if the wallet switches mid-call
   const sentence = `This will ${what || done} on Optimism: one transaction, gas paid by your wallet.`;
   let hash = null, receipt;
   try {
     txStatus(sentence + ' Checking it first...');
     log(sentence);
-    await pub.simulateContract({ address: target, abi: abiX, functionName: fn, args, account });
+    await pub.simulateContract({ address: target, abi: abiX, functionName: fn, args, account: from });
     txStatus(sentence + ' Waiting for your wallet: confirm there, or reject to cancel.');
-    hash = await wallet.writeContract({ address: target, abi: abiX, functionName: fn, args, account, chain: optimism });
+    hash = await wallet.writeContract({ address: target, abi: abiX, functionName: fn, args, account: from, chain: optimism });
     txStatus('Sent. Waiting for Optimism to include it...', '', hash);
     log('Sent: ' + hash);
     receipt = await pub.waitForTransactionReceipt({ hash });
@@ -337,10 +338,11 @@ async function send(fn, args, done, target = HATS, abiX = abi, what = '') {
 // The claim page's write, exactly as it was before the admin rework.
 async function sendClaim(fn, args, done, target = HATS, abiX = abi) {
   if (!wallet) return log('Connect your wallet first.', 'bad');
+  const from = account; // one account from simulate to write, even if the wallet switches mid-call
   try {
-    await pub.simulateContract({ address: target, abi: abiX, functionName: fn, args, account });
+    await pub.simulateContract({ address: target, abi: abiX, functionName: fn, args, account: from });
     log('Check passed, confirm in your wallet...');
-    const hash = await wallet.writeContract({ address: target, abi: abiX, functionName: fn, args, account, chain: optimism });
+    const hash = await wallet.writeContract({ address: target, abi: abiX, functionName: fn, args, account: from, chain: optimism });
     log('Sent: ' + hash);
     await pub.waitForTransactionReceipt({ hash });
     log(done + '. Done.', 'ok');
@@ -400,15 +402,24 @@ async function claimSetup(id, p, off = '') {
 const DUMMY = '0x000000000000000000000000000000000000dEaD';
 const ETH_USD = '0x13e3Ee699D1909E989722E753853AE30b17e08c5'; // Chainlink ETH / USD on Optimism, 8 decimals
 const feedAbi = parseAbi(['function latestRoundData() view returns (uint80,int256,uint256,uint256,uint80)']);
+const GAS_GUESS = 300000n; // flat L2 gas guess for the fallback, well above a claimHat call
 const HEADROOM = 3n; // fees move between the estimate and the click, so ask for three times the estimate
 const FLOOR = 5000000000000n; // 0.000005 ETH: wallets reserve the max fee, not the expected one, so very small balances still get refused
-const ethText = (wei) => { const n = Number(formatEther(wei)); return n === 0 ? '0 ETH' : n < 0.000001 ? 'under 0.000001 ETH' : n.toPrecision(2).replace(/\.?0+$/, '') + ' ETH'; };
+const ethText = (wei) => { const n = Number(formatEther(wei)); return n === 0 ? '0 ETH' : n < 0.000001 ? 'under 0.000001 ETH' : String(+n.toPrecision(2)) + ' ETH'; }; // + drops trailing zeros without eating the zero in 10
+const ethUp = (wei) => { if (wei <= 0n) return '0 ETH'; let p = 1n; while (wei / p >= 100n) p *= 10n; return formatEther(((wei + p - 1n) / p) * p) + ' ETH'; }; // two digits, rounded UP in whole wei, for amounts the user must hold
 const usdText = (wei, usd) => { if (!usd) return ''; const v = Number(formatEther(wei)) * usd; return v < 0.01 ? ' (under one cent)' : ` (about $${v.toFixed(2)})`; };
 async function claimFee(hatter, id, from) {
   // estimateTotalFee takes a raw transaction (to + data), not abi/functionName, so encode the claimHat call first.
-  try { return await pub.estimateTotalFee({ account: from, to: hatter, data: encodeFunctionData({ abi: claimsAbi, functionName: 'claimHat', args: [id] }) }); }
-  catch { // the estimate reverts when this wallet cannot claim; fall back to a generous flat guess
-    try { return 300000n * (await pub.getGasPrice()) * 2n; } catch { return null; }
+  const data = encodeFunctionData({ abi: claimsAbi, functionName: 'claimHat', args: [id] });
+  try { return await pub.estimateTotalFee({ account: from, to: hatter, data }); }
+  catch { // the estimate reverts when this wallet cannot claim; fall back to a generous flat L2 guess PLUS the L1 data fee
+    // The L1 data fee depends only on the transaction bytes, so it can be read even when the L2 estimate reverts.
+    // gas is passed so estimateL1Fee does not run its own gas estimate, which would revert the same way.
+    // If either part cannot be read, return null: the gate then asks for FLOOR, never for an L2-only number.
+    try {
+      const [gasPrice, l1] = await Promise.all([pub.getGasPrice(), pub.estimateL1Fee({ account: from, to: hatter, data, gas: GAS_GUESS })]);
+      return GAS_GUESS * gasPrice * 2n + l1;
+    } catch { return null; }
   }
 }
 
@@ -424,7 +435,7 @@ async function claimPage(hatHex, hatter) {
     <div id="claimStatus" style="text-align:left"></div>
     <div class="row" style="justify-content:center"><button id="claimNow">Connect wallet</button><button class="ghost" id="recheck" hidden>Check again</button></div>
     <div id="log" style="margin-top:12px"></div></section>`;
-  let usd = null, fee = null, ready = false;
+  let usd = null, fee = null, ready = false, checkGen = 0, checked = null;
   pub.readContract({ address: ETH_USD, abi: feedAbi, functionName: 'latestRoundData' }).then((r) => { usd = Number(r[1]) / 1e8; showFee(); }).catch(() => {});
   const showFee = () => { if (fee) $('gasLine').textContent = `Estimated gas to claim: ${ethText(fee)}${usdText(fee, usd)} on Optimism.`; };
   const status = (html) => { $('claimStatus').innerHTML = html ? `<p>${html}</p>` : ''; };
@@ -433,39 +444,53 @@ async function claimPage(hatHex, hatter) {
 
   // Everything that must be true before the claim button turns on. Reads only.
   async function check() {
-    ready = false; btn.disabled = true; $('recheck').hidden = true;
+    ready = false; checked = null; btn.disabled = true; $('recheck').hidden = true;
+    const gen = ++checkGen, who = account; // a newer check, or a different account, makes this one stale
+    const stale = () => gen !== checkGen || who !== account;
     if (!account) { btn.textContent = 'Connect wallet'; btn.disabled = false; return; }
     btn.textContent = 'Claim it'; status('Checking your wallet on Optimism...');
     try {
-      if (await pub.readContract({ address: HATS, abi, functionName: 'isWearerOfHat', args: [account, id] })) return status('<span class="ok">This wallet already wears this hat. Nothing to do.</span>');
+      const wears = await pub.readContract({ address: HATS, abi, functionName: 'isWearerOfHat', args: [who, id] });
+      if (stale()) return;
+      if (wears) return status('<span class="ok">This wallet already wears this hat. Nothing to do.</span>');
       // No .catch here: a failed read must land in the catch below (with Check again), never read as "cannot claim".
-      const can = await pub.readContract({ address: hatter, abi: claimsAbi, functionName: 'accountCanClaim', args: [account, id] });
+      const can = await pub.readContract({ address: hatter, abi: claimsAbi, functionName: 'accountCanClaim', args: [who, id] });
+      if (stale()) return;
       if (!can) {
         $('recheck').hidden = false; // an admin can open the hat or free a spot, so the wallet is never stuck here
-        if (!(await isOpenStrict(v[3], id))) return status('<span class="bad">This hat is not open to claims yet. Ask a ZAO admin to open it, then press Check again.</span>');
+        const open = await isOpenStrict(v[3], id);
+        if (stale()) return;
+        if (!open) return status('<span class="bad">This hat is not open to claims yet. Ask a ZAO admin to open it, then press Check again.</span>');
         return status('<span class="bad">This wallet cannot claim this hat right now. Claiming may be off, or every spot is taken.</span>');
       }
-      const [bal, f] = await Promise.all([pub.getBalance({ address: account }), claimFee(hatter, id, account)]);
+      const [bal, f] = await Promise.all([pub.getBalance({ address: who }), claimFee(hatter, id, who)]);
+      if (stale()) return;
       if (f) { fee = f; showFee(); }
-      const need = (fee || 0n) * HEADROOM > FLOOR ? fee * HEADROOM : FLOOR;
+      // Only this wallet's fresh estimate sizes the need; with none, ask for FLOOR, never a cached number.
+      const need = f && f * HEADROOM > FLOOR ? f * HEADROOM : FLOOR;
       if (bal === 0n || bal < need) {
         $('recheck').hidden = false;
         return status(`<span class="bad">${bal === 0n ? 'This wallet has no ETH on Optimism' : `This wallet has ${ethText(bal)} on Optimism, which is not enough`}, so it cannot pay the gas to claim.</span><br>
-          To claim, keep at least ${ethText(need)}${usdText(need, usd)} in this wallet on Optimism (not Ethereum mainnet or Base).
+          To claim, keep at least ${ethUp(need)}${usdText(need, usd)} in this wallet on Optimism (not Ethereum mainnet or Base).
           Send a little ETH to this wallet on the Optimism network, from an exchange that supports Optimism withdrawals or with a bridge, then press Check again.`);
       }
-      ready = true; btn.disabled = false;
+      ready = true; checked = who; btn.disabled = false;
       status(`<span class="ok">Ready. You have ${ethText(bal)} on Optimism, enough for the gas.</span>`);
     } catch (e) {
+      if (stale()) return;
       $('recheck').hidden = false;
       status('<span class="bad">Could not check your wallet: ' + esc((e.shortMessage || e.message || '').replace(/\.+$/, '')) + '. Press Check again.</span>');
     }
   }
   onAccount = check;
+  if (account) check(); // a wallet connected before this page loaded gets checked too
   $('recheck').onclick = check;
+  let sending = false; // one claim in flight at a time; a second click waits for it
   btn.onclick = async () => {
+    if (sending) return;
     if (!account) { await connect(); return; }
     if (!ready) return check();
+    const who = checked; // the account this click was approved for
     btn.disabled = true;
     // Wrong network: ask the wallet to switch, and say so plainly if it will not (otherwise viem stops with a chain-mismatch error).
     try {
@@ -474,8 +499,11 @@ async function claimPage(hatHex, hatter) {
       btn.disabled = false;
       return status('<span class="bad">Your wallet is on a different network. Switch it to Optimism, then press Claim it again.</span>');
     }
-    const ok = await send('claimHat', [id], 'Claimed ' + name, hatter, claimsAbi);
-    if (!ok) btn.disabled = false; else check();
+    // An account switch during the network switch re-runs check(); only send if that wallet passed it.
+    if (!ready || checked !== who || who !== account) { btn.disabled = false; return; }
+    sending = true; ready = false;
+    try { await send('claimHat', [id], 'Claimed ' + name, hatter, claimsAbi); } finally { sending = false; }
+    check(); // success or failure, the next click needs a fresh check
   };
 }
 
