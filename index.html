@@ -14,7 +14,7 @@ h1{font-size:19px;margin:0;color:var(--gold)}h1 span{color:var(--muted);font-wei
 button{background:var(--gold);color:#111;border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
 button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:default}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:16px;max-width:1200px;margin:0 auto}
-@media (max-width:800px){main{grid-template-columns:1fr}}
+@media (max-width:800px){main{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
 .tree{max-height:72vh;overflow:auto}
 .hat{display:flex;gap:8px;align-items:center;padding:5px 6px;border-radius:6px;cursor:pointer}
@@ -89,6 +89,7 @@ const abi = parseAbi([
   'function getNextId(uint256) view returns (uint256)',
   'function createHat(uint256 _admin,string _details,uint32 _maxSupply,address _eligibility,address _toggle,bool _mutable,string _imageURI) returns (uint256)',
   'function mintHat(uint256 _hatId,address _wearer) returns (bool)',
+  'function batchMintHats(uint256[] _hatIds,address[] _wearers) returns (bool)',
   'function changeHatDetails(uint256 _hatId,string _newDetails)',
   'function changeHatImageURI(uint256 _hatId,string _newImageURI)',
   'function changeHatMaxSupply(uint256 _hatId,uint32 _newMaxSupply)',
@@ -175,6 +176,18 @@ function wearers(raw, min, supply = 0) {
 }
 const short = (s, n = 60) => (s.length > n ? s.slice(0, n) + '...' : s);
 
+// A pasted list of wallets: every line must be a real address, and no wallet may be listed twice.
+const MANY_MAX = 100; // keeps one transaction a sensible size
+function readList(list) {
+  if (!list.length) return { err: 'Paste at least one wallet address.' };
+  if (list.length > MANY_MAX) return { err: `That is ${list.length} addresses. Give at most ${MANY_MAX} at a time.` };
+  const bad = list.filter((a) => !isAddress(a));
+  if (bad.length) return { err: `Not a wallet address: ${bad.slice(0, 3).join(', ')}${bad.length > 3 ? ` and ${bad.length - 3} more` : ''}. Nothing was sent.` };
+  const out = list.map((a) => getAddress(a));
+  const twice = out.find((a, i) => out.indexOf(a) !== i);
+  return twice ? { err: `Listed twice: ${twice}. Nothing was sent.` } : { list: out };
+}
+
 async function select(id) {
   selected = id; render(); const h = hats.get(id); const p = pretty(id).join('.');
   // admin: true, false, or 'err' when the read failed (a failed read is not a "no")
@@ -207,6 +220,11 @@ async function select(id) {
       <label>Their wallet address</label><input id="mintTo" placeholder="0x...">
       <p class="hint mono" id="mintPrev"></p>
       <div class="row"><button id="mintb" disabled${canTry ? '' : ` title="${lockMsg}"`}>Give ${p} to this wallet</button></div>
+      <details><summary>Give it to several people</summary>
+        <label>Wallet addresses, one per line</label><textarea id="manyTo" rows="6" placeholder="0x..."></textarea>
+        <p class="hint" id="manyMsg">Everyone gets ${p} in one transaction. The list is checked before your wallet opens.</p>
+        <div class="row"><button class="ghost" id="manyCheck">Check the list</button><button id="manyb" disabled${canTry ? '' : ` title="${lockMsg}"`}>Give ${p}</button></div>
+      </details>
       <h4>Add a sub-hat</h4>
       <label>Name</label><input id="cName" placeholder="Zoostr">
       <label>Image link (PNG or JPG)</label><input id="cImg" placeholder="https://...">
@@ -242,6 +260,36 @@ async function select(id) {
   };
   $('mintTo').oninput = mintSync;
   $('mintb').onclick = () => { const a = $('mintTo').value.trim(); if (!isAddress(a)) return log('That is not a wallet address.', 'bad'); const to = getAddress(a); send('mintHat', [id, to], `Gave ${p} to ${to}`, HATS, abi, `give hat ${p} to ${to}`); };
+
+  // Give to several: check the whole list first. One bad line stops everything, so nobody is missed by accident.
+  let ready = null; // the checked addresses; any edit to the box clears them
+  const manyMsg = (m, cls = '') => { $('manyMsg').textContent = m; $('manyMsg').className = 'hint ' + cls; };
+  $('manyTo').oninput = () => { ready = null; $('manyb').disabled = true; $('manyb').textContent = `Give ${p}`; manyMsg('Check the list before giving.'); };
+  $('manyCheck').onclick = async () => {
+    const list = $('manyTo').value.split(/[\s,;]+/).filter(Boolean);
+    const r = readList(list);
+    if (r.err) return manyMsg(r.err, 'bad');
+    const text = $('manyTo').value;
+    manyMsg('Checking who already wears it...');
+    let worn, now;
+    try {
+      [now, ...worn] = await Promise.all([pub.readContract({ address: HATS, abi, functionName: 'viewHat', args: [id] }),
+        ...r.list.map((a) => pub.readContract({ address: HATS, abi, functionName: 'isWearerOfHat', args: [a, id] }))]);
+    } catch (e) { if (selected === id && $('manyMsg')) manyMsg('Could not check the list: ' + (e.shortMessage || e.message), 'bad'); return; }
+    if (selected !== id || !$('manyTo') || $('manyTo').value !== text) return; // the hat or the list changed while checking
+    const to = r.list.filter((_, i) => !worn[i]); const have = r.list.length - to.length;
+    const left = Number(now[1]) - Number(now[2]);
+    const skip = have ? ` ${have} already wear${have === 1 ? 's' : ''} it and will be skipped.` : '';
+    if (!to.length) return manyMsg('Everyone on this list already wears it.');
+    if (to.length > left) return manyMsg(`This gives ${to.length}, but only ${left} of ${now[1]} are left. Raise max wearers first.`, 'bad');
+    ready = to; $('manyb').disabled = !canTry; $('manyb').textContent = `Give ${p} to ${to.length} ${to.length === 1 ? 'person' : 'people'}`;
+    manyMsg(`Ready: ${to.length} to give.${skip}`, 'ok');
+  };
+  $('manyb').onclick = () => {
+    if (!ready) return;
+    const to = ready; const who = `${to.length} ${to.length === 1 ? 'person' : 'people'}`;
+    send('batchMintHats', [to.map(() => id), to], `Gave ${p} to ${who}`, HATS, abi, `give hat ${p} to ${who}: ${to.join(', ')}`);
+  };
 
   $('createb').onclick = () => {
     const n = $('cName').value.trim(); if (!n) return log('Give the hat a name first.', 'bad');
